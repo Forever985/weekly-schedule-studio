@@ -465,6 +465,14 @@
     renderWeekLabel();
   }
 
+  /**
+   * 用户开始动手改内容了，示范标记就该撤掉，
+   * 否则「当前是示范内容」这条提醒会一直挂着。
+   */
+  function clearDemoFlag() {
+    if (week && week.isDemo) week.isDemo = false;
+  }
+
   function refreshDaySummaries() {
     const nodes = $$('#dayList .day');
     nodes.forEach((node, i) => {
@@ -721,6 +729,11 @@
   /* ---------------------------------------------------------------- 绑定 */
 
   function bind() {
+    // 任何编辑动作都应撤掉「示范内容」标记。
+    // 用捕获阶段统一拦一遍，比在十几个 oninput 里各写一次可靠。
+    document.addEventListener('input', clearDemoFlag, true);
+    document.addEventListener('change', clearDemoFlag, true);
+
     $('#inTitle').oninput = e => { week.title = e.target.value; touch(); };
     $('#inHandle').oninput = e => { week.handle = e.target.value; touch(); };
     $('#inSubtitle').oninput = e => { week.subtitle = e.target.value; touch(); };

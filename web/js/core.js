@@ -171,7 +171,9 @@
     };
   }
 
-  // 一份可用的示例，让新用户第一次打开就有东西看
+  // 一份可用的示例，让新用户第一次打开就有东西看。
+  // 打上 isDemo 标记：自检会据此提醒「这还不是你的内容」，
+  // 避免有人直接把示范的「生日纪念 / 新作首发」当自己的周表发出去。
   function demoWeek(startDate) {
     const w = createWeek(startDate);
     //           时间     栏目         标题                     备注      休息  重点
@@ -190,6 +192,7 @@
     }));
     w.handle = '@你的频道';
     w.subtitle = '固定档：周三 / 周六 20:00';
+    w.isDemo = true;
     return w;
   }
 
@@ -237,6 +240,12 @@
     const live = week.days.filter(d => !d.off);
     if (live.length === 0) issues.push({ level: 'warn', msg: '整周都是休息，确认一下是不是漏填' });
     if (!week.start) issues.push({ level: 'error', msg: '缺少周次日期，一周后会被当成这周的' });
+
+    // 还在用示范数据：这不是错误，但不该被当成自己的周表发出去
+    if (week.isDemo) {
+      issues.push({ level: 'warn', msg: '当前是示范内容，把标题和排期换成你自己的' });
+    }
+
     // 标题重复度
     const titles = live.map(d => d.title.trim()).filter(Boolean);
     if (titles.length > 1 && new Set(titles).size === 1) {
