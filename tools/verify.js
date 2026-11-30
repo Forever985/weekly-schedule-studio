@@ -124,6 +124,30 @@ function check(name, pass, detail) {
   check('宿主 postMessage 桥可用', boot.hostBridge === true);
   check('数据目录已注入', !!boot.dataDir, boot.dataDir);
   check('七天卡片渲染完整', boot.days === 7, 'days=' + boot.days);
+
+  // 七天卡片必须默认等高：任何一天被默认展开都会把其余六天挤成窄条，
+  // 破坏周表"一眼看全周"的用途。这条断言防的就是它复发。
+  const heightSpread = await evalJs(`(() => {
+    const hs = Array.from(document.querySelectorAll('#dayList .day'))
+      .map(d => Math.round(d.getBoundingClientRect().height));
+    return { hs: hs, max: Math.max.apply(null, hs), min: Math.min.apply(null, hs) };
+  })()`);
+  check('七天卡片默认等高', heightSpread.max - heightSpread.min <= 2,
+        `高度 ${JSON.stringify(heightSpread.hs)} 极差 ${heightSpread.max - heightSpread.min}px`);
+
+  // 展开全部 / 收起全部 要真的能用
+  const toggleAll = await evalJs(`(async () => {
+    const b = document.querySelector('#btnToggleAll');
+    if (!b) return { err: 'no button' };
+    b.click(); await new Promise(r => setTimeout(r, 120));
+    const allOpen = document.querySelectorAll('#dayList .day-body:not(.hidden)').length;
+    const label1 = b.textContent;
+    b.click(); await new Promise(r => setTimeout(r, 120));
+    const allShut = document.querySelectorAll('#dayList .day-body:not(.hidden)').length;
+    return { allOpen: allOpen, allShut: allShut, label1: label1, label2: b.textContent };
+  })()`);
+  check('展开全部 / 收起全部 可用', toggleAll.allOpen === 7 && toggleAll.allShut === 0,
+        `展开 ${toggleAll.allOpen}/7 → 收起 ${toggleAll.allShut}`);
   check('6 主题 / 3 版式 / 4 尺寸', boot.themes === 6 && boot.layouts === 3 && boot.sizes.length === 4,
         `${boot.themes}/${boot.layouts}/${boot.sizes.length}`);
 

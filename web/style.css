@@ -136,6 +136,12 @@ button { cursor: pointer; border: none; background: none; }
 }
 .sect-hd .mini { font-size: 11px; color: var(--ui-ink3); }
 .sect-hd .mini.bad { color: var(--ui-danger); font-weight: 600; }
+.sect-tools { display: flex; align-items: center; gap: 9px; }
+.linkbtn {
+  font-size: 11px; color: var(--ui-accent); font-weight: 600;
+  padding: 1px 2px; border-radius: 3px;
+}
+.linkbtn:hover { background: var(--ui-accent-soft); }
 
 .field { margin-bottom: 9px; }
 .field label {
@@ -209,6 +215,15 @@ button { cursor: pointer; border: none; background: none; }
   color: var(--ui-ink3); background: #fff;
 }
 .day-switch button.on { background: var(--ui-accent); color: #fff; }
+
+/* 展开指示箭头：默认朝下（收起），展开后翻转朝上 */
+.day-caret {
+  width: 13px; height: 13px; flex: 0 0 auto;
+  color: var(--ui-ink3);
+  transition: transform .14s;
+}
+.day.open .day-caret { transform: rotate(180deg); color: var(--ui-accent); }
+.day-head:hover .day-caret { color: var(--ui-ink2); }
 
 .day-body {
   padding: 0 9px 10px;

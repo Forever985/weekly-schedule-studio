@@ -15,10 +15,15 @@
   let week = null;          // 当前编辑的周
   let sizeId = '16x9';      // 当前预览尺寸
   let zoom = 1.0;
-  let openDow = 0;          // 展开的星期
+  let openDow = -1;         // 展开的星期；-1 = 全收起，-2 = 全展开，其余为某天索引
   let dirty = false;
   let saveTimer = null;
   let lastRender = null;
+
+  /** 某一天的面板是否展开 */
+  function isOpen(i) {
+    return openDow === -2 || openDow === i;
+  }
 
   const settings = C.loadSettings();
 
@@ -132,7 +137,7 @@
 
       const box = document.createElement('div');
       box.className = 'day'
-        + (openDow === i ? ' open' : '')
+        + (isOpen(i) ? ' open' : '')
         + (d.off ? ' is-off' : '')
         + (d.highlight ? ' hl' : '');
 
@@ -154,12 +159,13 @@
          <div class="day-switch">
            <button data-act="live" class="${d.off ? '' : 'on'}">播</button>
            <button data-act="off" class="${d.off ? 'on' : ''}">休</button>
-         </div>`;
+         </div>
+         <svg class="day-caret" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
       box.appendChild(head);
 
       /* --- 展开体 --- */
       const body = document.createElement('div');
-      body.className = 'day-body' + (openDow === i ? '' : ' hidden');
+      body.className = 'day-body' + (isOpen(i) ? '' : ' hidden');
 
       // 栏目
       const chips = document.createElement('div');
@@ -256,13 +262,11 @@
       box.appendChild(body);
 
       /* --- 交互 --- */
-      head.querySelector('.day-summary').onclick = () => {
-        openDow = openDow === i ? -1 : i;
-        renderDayList();
-      };
-      head.querySelector('.day-badge').onclick = e => {
-        e.stopPropagation();
-        openDow = openDow === i ? -1 : i;
+      // 整条头部都可点开（"播/休"开关自己 stopPropagation，不会误触）
+      head.onclick = () => {
+        // 全展开状态下点某天 = 只看这一天；其余情况正常切换
+        if (openDow === -2) openDow = i;
+        else openDow = openDow === i ? -1 : i;
         renderDayList();
       };
       head.querySelectorAll('.day-switch button').forEach(b => {
@@ -280,6 +284,9 @@
     });
 
     $('#dayCounter').textContent = `播 ${live} 天 · 休 ${7 - live} 天`;
+
+    const ta = $('#btnToggleAll');
+    if (ta) ta.textContent = (openDow === -2) ? '收起全部' : '展开全部';
   }
 
   function escapeHtml(s) {
@@ -697,7 +704,7 @@
     const keep = { theme: week.theme, layout: week.layout, accentTarget: week.accentTarget };
     week = C.createWeek(new Date());
     Object.assign(week, keep);
-    openDow = 0;
+    openDow = -1;
     renderAll();
     markDirty();
     toast('已新建空白周表');
@@ -743,6 +750,14 @@
     $('#nextWeek').onclick = () => shiftWeek(1);
     $('#btnNew').onclick = newBlank;
     $('#btnCopyLast').onclick = copyLast;
+
+    const ta = $('#btnToggleAll');
+    if (ta) {
+      ta.onclick = () => {
+        openDow = (openDow === -2) ? -1 : -2;
+        renderDayList();
+      };
+    }
     $('#btnSave').onclick = () => save(false);
     $('#btnExport').onclick = exportPng;
     $('#btnPost').onclick = openPost;
@@ -804,7 +819,7 @@
     if (week.showPortrait == null) week.showPortrait = false;
     if (!week.accentTarget) week.accentTarget = 'time';
 
-    openDow = 0;
+    openDow = -1;
     renderAll();
     bind();
 
