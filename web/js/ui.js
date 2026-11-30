@@ -87,8 +87,10 @@
   }
 
   function renderAll() {
+    C.ensureBlocks(week);
     renderWeekLabel();
     renderDayList();
+    renderBlocks();
     renderSizeTabs();
     renderLayouts();
     renderThemes();
@@ -289,6 +291,157 @@
     if (ta) ta.textContent = (openDow === -2) ? '收起全部' : '展开全部';
   }
 
+  /* ---------------------------------------------------------------- 附加内容区块 */
+
+  function renderBlocks() {
+    const host = $('#blockList');
+    if (!host) return;
+    host.innerHTML = '';
+    const blocks = C.ensureBlocks(week);
+
+    blocks.forEach((b, i) => {
+      const card = document.createElement('div');
+      card.className = 'blk' + (b.kind === 'days' ? ' is-days' : '');
+
+      const isDays = b.kind === 'days';
+      const kindLabel = isDays ? '七天排期' : (b.title || '文本块');
+
+      const head = document.createElement('div');
+      head.className = 'blk-head';
+      head.innerHTML =
+        `<span class="blk-idx">${i + 1}</span>
+         <span class="blk-name">${escapeHtml(kindLabel)}</span>
+         <span class="blk-tag">${isDays ? '固定' : '文本'}</span>
+         <div class="blk-ops">
+           <button data-op="up" title="上移" ${i === 0 ? 'disabled' : ''}>↑</button>
+           <button data-op="down" title="下移" ${i === blocks.length - 1 ? 'disabled' : ''}>↓</button>
+           ${isDays ? '' : '<button data-op="del" class="danger" title="删除这个区块">×</button>'}
+         </div>`;
+      head.querySelectorAll('[data-op]').forEach(btn => {
+        btn.onclick = e => {
+          e.stopPropagation();
+          const op = btn.dataset.op;
+          if (op === 'del') {
+            if (!confirm(`删除「${kindLabel}」？`)) return;
+            C.removeBlock(week, b.id);
+            renderBlocks();
+            touch();
+            toast('已删除');
+            return;
+          }
+          C.moveBlock(week, b.id, op === 'up' ? -1 : 1);
+          renderBlocks();
+          touch();
+        };
+      });
+      card.appendChild(head);
+
+      if (isDays) {
+        card.appendChild(Object.assign(document.createElement('div'), {
+          className: 'blk-note',
+          textContent: '七天排期是周表主体，不能删除，但可以移到文本块下面。'
+        }));
+      } else {
+        // 标题
+        const fTitle = document.createElement('div');
+        fTitle.className = 'field';
+        fTitle.innerHTML = '<label>小标题 <span style="color:#c6ccd6">（可留空）</span></label>';
+        const iTitle = document.createElement('input');
+        iTitle.className = 'input';
+        iTitle.placeholder = '例：主播想说的话';
+        iTitle.maxLength = 16;
+        iTitle.value = b.title || '';
+        iTitle.oninput = e => { b.title = e.target.value; touch(); };
+        fTitle.appendChild(iTitle);
+        card.appendChild(fTitle);
+
+        // 正文
+        const fBody = document.createElement('div');
+        fBody.className = 'field';
+        fBody.innerHTML = '<label>内容 <span style="color:#c6ccd6">（支持换行）</span></label>';
+        const iBody = document.createElement('textarea');
+        iBody.className = 'input ta';
+        iBody.rows = 3;
+        iBody.placeholder = '想说什么就写什么，导出时会自动排版';
+        iBody.maxLength = 320;
+        iBody.value = b.body || '';
+        iBody.oninput = e => { b.body = e.target.value; touch(); };
+        fBody.appendChild(iBody);
+        card.appendChild(fBody);
+
+        // 高度 + 样式
+        const row = document.createElement('div');
+        row.className = 'blk-row';
+        row.innerHTML =
+          `<div class="seg tiny" data-role="weight">
+             ${C.WEIGHT_LEVELS.map(l =>
+               `<button data-w="${l.w}" class="${C.weightLevelOf(b.weight).id === l.id ? 'on' : ''}">${l.label}</button>`
+             ).join('')}
+           </div>
+           <div class="seg tiny" data-role="tone">
+             <button data-t="plain" class="${(!b.tone || b.tone === 'plain') ? 'on' : ''}">普通</button>
+             <button data-t="quote" class="${b.tone === 'quote' ? 'on' : ''}">引用</button>
+             <button data-t="list" class="${b.tone === 'list' ? 'on' : ''}">清单</button>
+           </div>`;
+        row.querySelectorAll('[data-w]').forEach(x => {
+          x.onclick = () => { b.weight = Number(x.dataset.w); renderBlocks(); touch(); };
+        });
+        row.querySelectorAll('[data-t]').forEach(x => {
+          x.onclick = () => { b.tone = x.dataset.t; renderBlocks(); touch(); };
+        });
+        card.appendChild(row);
+
+        // 字数提示：帮用户判断是不是写太多了
+        const len = (b.body || '').length;
+        const badge = document.createElement('div');
+        badge.className = 'blk-len' + (len > 180 ? ' warn' : '');
+        badge.textContent = len ? `${len} 字` : '';
+        card.appendChild(badge);
+      }
+
+      host.appendChild(card);
+    });
+
+    const hint = $('#blockHint');
+    if (hint) {
+      const n = blocks.filter(b => b.kind !== 'days').length;
+      hint.textContent = n ? `${n} 个文本块` : '可自由增删、上下移动';
+    }
+  }
+
+  function renderAddMenu() {
+    const btn = $('#btnAddBlock');
+    const menu = $('#addMenu');
+    if (!btn || !menu) return;
+
+    C.TEXT_PRESETS.forEach(p => {
+      const b = document.createElement('button');
+      b.textContent = p.label;
+      b.onclick = () => {
+        const blk = C.addTextBlock(week, p.key);
+        menu.classList.remove('show');
+        renderBlocks();
+        touch();
+        toast('已添加「' + (blk.title || p.label) + '」');
+        // 添加后滚动到它，否则用户不知道加到了哪里
+        requestAnimationFrame(() => {
+          const cards = $$('#blockList .blk');
+          const last = cards[cards.length - 1];
+          if (last) last.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        });
+      };
+      menu.appendChild(b);
+    });
+
+    btn.onclick = e => {
+      e.stopPropagation();
+      menu.classList.toggle('show');
+    };
+    document.addEventListener('click', e => {
+      if (!menu.contains(e.target) && e.target !== btn) menu.classList.remove('show');
+    });
+  }
+
   function escapeHtml(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -428,7 +581,7 @@
 
   function renderGuard() {
     const host = $('#guardList');
-    const res = C.validate(week);
+    const res = C.validate(week, sizeId);
     host.innerHTML = '';
 
     const cnt = $('#guardCount');
@@ -613,7 +766,7 @@
 
   async function exportPng() {
     const btn = $('#btnExport');
-    const res = C.validate(week);
+    const res = C.validate(week, sizeId);
     const errs = res.issues.filter(i => i.level === 'error');
     if (errs.length) {
       toast(`还有 ${errs.length} 处必填没完成，先在右侧自检里处理`);
@@ -750,6 +903,8 @@
     $('#nextWeek').onclick = () => shiftWeek(1);
     $('#btnNew').onclick = newBlank;
     $('#btnCopyLast').onclick = copyLast;
+
+    renderAddMenu();
 
     const ta = $('#btnToggleAll');
     if (ta) {

@@ -265,7 +265,7 @@
     return box.rowH > box.tableW * 0.14;
   }
 
-  function drawList(ctx, week, theme, box, top) {
+  function drawList(ctx, week, theme, box, top, blockH) {
     const accentTarget = week.accentTarget || 'time';
     const rowH = box.rowH;
     const gap = box.rowGap;
@@ -459,10 +459,10 @@
   /* ---------------------------------------------------------------- 宫格 */
 
   /** 宫格最终实现：左大格(2x2) + 右侧 2 列 × 3 行 = 6 小格，合计 7 */
-  function drawCardsGrid(ctx, week, theme, box, top, radius, accentTarget) {
+  function drawCardsGrid(ctx, week, theme, box, top, radius, accentTarget, blockH) {
     const x = box.padX;
     const w = box.tableW;
-    const h = box.tableH;
+    const h = blockH || box.tableH;
     const gap = box.rowGap;
 
     const bigW = (w - gap) * 0.46;
@@ -571,7 +571,7 @@
 
   /* ---------------------------------------------------------------- 极简 */
 
-  function drawMinimal(ctx, week, theme, box, top) {
+  function drawMinimal(ctx, week, theme, box, top, blockH) {
     const x = box.padX;
     const w = box.tableW;
     const rowH = box.rowH;
@@ -627,6 +627,187 @@
     });
   }
 
+  /* ---------------------------------------------------------------- 文本块 */
+
+  /**
+   * 画一个自由文本块。这是「主播想说的话」这类内容的载体。
+   *
+   * 难点不在画，在于**文字可能装不下**。用户写多长是不可控的，
+   * 而画布高度是死的。处理顺序：
+   *   1. 从基准字号开始，先量需要几行
+   *   2. 装不下就把字号往下调（每次 6%），直到刚好装下
+   *   3. 调到 GUARD.minFontAny 还装不下，才做截断，并打 overflow 标记
+   * 这样绝大多数内容都能完整显示，只有真的写成了小作文才截断。
+   */
+  function drawTextBlock(ctx, blk, theme, box, item) {
+    const x = box.padX;
+    const w = box.tableW;
+    const y = item.top;
+    const h = item.h;
+    const radius = Math.round(theme.radius * (box.W / 1920));
+
+    const tone = blk.tone || 'plain';
+    const isQuote = tone === 'quote';
+    const isList = tone === 'list';
+
+    const padXIn = Math.round(Math.min(h * 0.16, box.contentW * 0.028));
+    const padYIn = Math.round(Math.min(h * 0.11, box.contentW * 0.016));
+
+    // 引用体给它一条竖线与浅底，让它一眼区别于排期
+    if (isQuote || tone !== 'plain') {
+      ctx.fillStyle = isDark(theme.bg)
+        ? 'rgba(255,255,255,.055)'
+        : rgba(theme.accent, 0.055);
+      roundRect(ctx, x, y, w, h, radius);
+      ctx.fill();
+    }
+    if (isQuote) {
+      const bw = Math.max(4, h * 0.028);
+      ctx.fillStyle = theme.accent;
+      roundRect(ctx, x, y, bw * 3.2, h, radius);
+      ctx.fill();
+      // 把左边那坨圆角压平，形成"竖线 + 右侧渐隐"的观感
+      ctx.fillRect(x + bw * 1.6, y, bw * 2.0, h);
+      ctx.fillStyle = theme.accent;
+      ctx.fillRect(x + bw * 1.9, y + h * 0.06, bw, h * 0.88);
+    }
+
+    const leftPad = padXIn + (isQuote ? Math.max(4, h * 0.028) * 3.6 : 0);
+    let ix = x + leftPad;
+    let iw = w - leftPad - padXIn;
+
+    // 小标题（眉标）。
+    // 用最淡的字、最小的号、加字距，做成"眉标"而不是标题——
+    // 它只是给这块内容贴个名字，不该跟七天排期抢视线。
+    //
+    // 眉标要不要画，是真实的取舍：16:9 加一块文本时地块只有 160px 出头，
+    // 眉标占掉 30px 就意味着正文少一行。先按最小字号量出正文真正要几行，
+    // 装不下就把眉标省掉——「想说的话」这种块，内容比标签重要。
+    let cursorY = y + padYIn;
+
+    const body = String(blk.body || '');
+    const minFsProbe = Math.max(34, Math.round(34 * box.W / 1920) * (box.isPortrait ? 1.2 : 1));
+
+    let labelShouldDraw = false;
+    let fsLabel = 0;
+    if (blk.title && blk.showTitle !== false) {
+      const totalRoom = (y + h - padYIn) - cursorY;
+      let needLines = 0;
+      ctx.font = fontOf(theme, isQuote ? 600 : 500, minFsProbe);
+      body.split('\n').forEach(rl => {
+        if (!rl.trim()) { needLines += 1; return; }
+        needLines += Math.max(1, wrap(ctx, rl, iw - (isList ? minFsProbe * 1.15 : 0), 999, 0).length);
+      });
+      const bodyNeed = Math.max(1, needLines) * minFsProbe * 1.62;
+      // 眉标最多占 minFsProbe*1.5 的高度，且正文还得有七成空间
+      const slack = totalRoom - bodyNeed;
+      if (slack >= minFsProbe * 1.5) {
+        labelShouldDraw = true;
+        const fsCap = slack * 0.55 / 1.5;
+        fsLabel = Math.round(Math.max(
+          minFsProbe * 0.72,
+          Math.min(box.font.note * 1.02, fsCap)
+        ));
+      }
+    }
+
+    if (labelShouldDraw) {
+      ctx.font = fontOf(theme, 700, fsLabel);
+      ctx.fillStyle = isQuote ? theme.accent : theme.ink3;
+      ctx.textBaseline = 'middle';
+      const labelY = cursorY + fsLabel * 0.62;
+      drawText(ctx, blk.title, ix, labelY, fsLabel * 0.10);
+      cursorY += fsLabel * 1.52;
+    }
+
+    if (!body) {
+      // 空块也要显形，否则用户以为加失败了
+      const fsHint = Math.round(box.font.note * 0.92);
+      ctx.font = fontOf(theme, 500, fsHint);
+      ctx.fillStyle = theme.ink3;
+      ctx.textBaseline = 'middle';
+      ctx.fillText('（在左侧填入内容）', ix, cursorY + fsHint * 0.7);
+      return { overflow: false };
+    }
+
+    const availH = y + h - padYIn - cursorY;
+    const lineH = 1.62;
+
+    // 按内容挑基准字号：引用体给最大号，清单略小
+    let fs = Math.round(box.font.body * (isQuote ? 0.92 : (isList ? 0.78 : 0.82)));
+    const minFs = C.GUARD.minFontAny * (box.W / 1920) * (box.isPortrait ? 1.32 : 1);
+
+    let lines = [];
+    let overflow = false;
+
+    // 逐档缩字号，直到装得下
+    for (;;) {
+      ctx.font = fontOf(theme, isQuote ? 600 : 500, fs);
+      lines = [];
+      const rawLines = body.split('\n');
+      const prefixW = isList ? fs * 1.15 : 0;
+      const wrapW = iw - prefixW;
+      rawLines.forEach(rl => {
+        if (rl.trim() === '') { lines.push(''); return; }
+        wrap(ctx, rl, wrapW, 999, 0).forEach(l => lines.push(l));
+      });
+      const needH = lines.length * fs * lineH;
+      if (needH <= availH) break;
+
+      if (fs > minFs) {
+        fs = Math.max(minFs, Math.floor(fs * 0.94));
+        continue;
+      }
+      // 已经到最小字号还装不下，只能截断
+      const maxLines = Math.max(1, Math.floor(availH / (fs * lineH)));
+      if (lines.length > maxLines) {
+        lines = lines.slice(0, maxLines);
+        lines[maxLines - 1] = fit(ctx, lines[maxLines - 1] + '…', iw, 0);
+        overflow = true;
+      }
+      break;
+    }
+
+    // 正文垂直居中：块比内容高时，居中最不显得空
+    const totalH = lines.length * fs * lineH;
+    let ty = cursorY + Math.max(0, (availH - totalH) / 2) + fs * 0.84;
+
+    ctx.font = fontOf(theme, isQuote ? 600 : 500, fs);
+    ctx.textBaseline = 'alphabetic';
+
+    const centered = blk.align === 'center';
+    lines.forEach((ln, i) => {
+      const ly = ty + i * fs * lineH;
+      if (!ln) return;
+
+      if (isList) {
+        ctx.fillStyle = theme.accent;
+        ctx.beginPath();
+        ctx.arc(ix + fs * 0.34, ly - fs * 0.28, Math.max(2, fs * 0.085), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = isQuote ? theme.ink : theme.ink2;
+      if (centered) {
+        ctx.textAlign = 'center';
+        ctx.fillText(ln, ix + (iw - (isList ? fs * 1.15 : 0)) / 2 + (isList ? fs * 0.58 : 0), ly);
+        ctx.textAlign = 'left';
+      } else {
+        ctx.fillText(ln, ix + (isList ? fs * 1.15 : 0), ly);
+      }
+    });
+
+    if (overflow) {
+      // 视觉上不打断阅读，但要让导出的人知道有内容被吃掉了
+      ctx.font = fontOf(theme, 500, Math.round(box.font.note * 0.8));
+      ctx.fillStyle = theme.ink3;
+      ctx.textAlign = 'right';
+      ctx.fillText('内容超出，请缩短或加高', x + w - padXIn, y + h - padYIn * 0.55);
+      ctx.textAlign = 'left';
+    }
+    return { overflow };
+  }
+
   /* ---------------------------------------------------------------- 主绘制 */
 
   /**
@@ -638,6 +819,9 @@
     const opt = options || {};
     const sf = opt.scale || 1;
     const sizeId = opt.sizeId || canvas.dataset.sizeId || '16x9';
+
+    // 老数据没有 blocks，先补齐再排版，否则 computeBox 会读到空
+    C.ensureBlocks(week);
     const box = C.computeBox(sizeId, week);
     const theme = C.THEMES.find(t => t.id === week.theme) || C.THEMES[0];
 
@@ -655,38 +839,44 @@
     // 头部
     drawHeader(ctx, week, theme, box, box.padY);
 
-    // 主体
-    let tableTop = box.padY + box.headerH;
-    let tableW = box.tableW;
+    const overflows = [];
+    let tableTop = box.tableTop;
 
+    // 立绘：横版靠右，占用右侧整块高度；竖版横置在头部下方。
+    // 立绘不进区块栈——它是背景性装饰，不该跟正文抢排序。
     if (box.hasPortrait) {
       if (box.isPortrait) {
-        // 竖版：立绘横置在上
         const ph = box.portraitH;
         if (week.portraitDataUrl) {
-          await drawImageFit(ctx, week.portraitDataUrl, box.padX, tableTop, box.contentW, ph);
+          await drawImageFit(ctx, week.portraitDataUrl, box.padX, tableTop - ph - Math.round(box.padY * 0.6), box.contentW, ph);
         }
-        tableTop += ph + Math.round(box.padY * 0.6);
       } else {
-        // 横版：立绘靠右
-        const px = box.padX + tableW + Math.round(box.contentW * 0.028);
-        const pw = box.portraitW;
+        const px = box.padX + box.tableW + Math.round(box.contentW * 0.028);
         if (week.portraitDataUrl) {
-          await drawImageFit(ctx, week.portraitDataUrl, px, tableTop, pw, box.tableH);
+          await drawImageFit(ctx, week.portraitDataUrl, px, box.tableTop, box.portraitW, box.tableH);
         }
       }
     }
 
-    if (week.layout === 'card') {
-      drawCardsGrid(ctx, week, theme, box, tableTop,
-        Math.round(theme.radius * (W / 1920)), week.accentTarget || 'time');
-    } else if (week.layout === 'minimal') {
-      drawMinimal(ctx, week, theme, box, tableTop);
-    } else {
-      drawList(ctx, week, theme, box, tableTop);
-    }
+    // 按用户排序逐个区块绘制
+    box.layoutBlocks.forEach(item => {
+      const top = tableTop + item.top;
+      if (item.kind === 'days') {
+        if (week.layout === 'card') {
+          drawCardsGrid(ctx, week, theme, box, top,
+            Math.round(theme.radius * (W / 1920)), week.accentTarget || 'time', item.h);
+        } else if (week.layout === 'minimal') {
+          drawMinimal(ctx, week, theme, box, top, item.h);
+        } else {
+          drawList(ctx, week, theme, box, top, item.h);
+        }
+      } else {
+        const r = drawTextBlock(ctx, item.block, theme, box, { top, h: item.h });
+        if (r && r.overflow) overflows.push(item.block);
+      }
+    });
 
-    return { box, theme };
+    return { box, theme, overflows };
   }
 
   /** 等比放图，底部对齐（立绘通常脚在底部） */

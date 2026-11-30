@@ -336,6 +336,99 @@ function check(name, pass, detail) {
     fs.writeFileSync(path.join(OUTDIR, 'app-shot.png'), Buffer.from(shot.result.data, 'base64'));
   }
 
+  /* ---------------------------------------------------------- 区块：增删 / 移动 / 绘制 */
+  const blk = await evalJs(`(async () => {
+    const C = window.Core, E = window.Engine;
+    const W = window.__wss.getWeek();
+    C.ensureBlocks(W);
+    // 从干净状态开始
+    W.blocks = [{ id: 'days', kind: 'days' }];
+
+    const baseRowH = C.computeBox('16x9', W).rowH;
+
+    // 加一块「主播想说的话」
+    const t1 = C.addTextBlock(W, 'talk');
+    t1.body = '这周有点感冒，声音可能不太稳。周末想聊新企划。';
+    const withOne = C.computeBox('16x9', W);
+
+    // 再加两块
+    const t2 = C.addTextBlock(W, 'notice');
+    t2.body = '公告内容';
+    C.addTextBlock(W, 'highlight');
+    const withThree = C.computeBox('16x9', W);
+
+    // 高度必须全部落在画布内
+    const fit = (b) => {
+      const total = b.layoutBlocks.reduce((s, x) => s + x.h, 0) + b.blockGap * (b.layoutBlocks.length - 1);
+      return Math.abs(total - b.tableH) <= 2;
+    };
+
+    // 移动：指定一块，一路挪到最顶
+    const firstTextId = W.blocks.find(b => b.kind === 'text').id;
+    let guard = 0;
+    while (W.blocks.findIndex(b => b.id === firstTextId) > 0 && guard++ < 10) {
+      C.moveBlock(W, firstTextId, -1);
+    }
+    const movedToTop = W.blocks[0].id === firstTextId;
+
+    // 删除
+    const target = W.blocks.find(b => b.kind === 'text');
+    const delOk = C.removeBlock(W, target.id);
+    // 七天排期不许删
+    const delDays = C.removeBlock(W, 'days');
+
+    return {
+      blockCount: W.blocks.length,
+      rowWithOne: withOne.rowH, rowBase: baseRowH,
+      rowWithThree: withThree.rowH,
+      fitOne: fit(withOne), fitThree: fit(withThree),
+      movedToTop: movedToTop,
+      delOk: delOk, delDays: delDays
+    };
+  })()`);
+
+  check('添加文本块后七天变矮但仍等高', blk.rowWithOne < blk.rowBase && blk.rowWithOne > 40,
+        `${blk.rowBase}px → ${blk.rowWithOne}px`);
+  check('多区块总高恰好填满可用区', blk.fitOne && blk.fitThree,
+        `1块=${blk.fitOne} 3块=${blk.fitThree}`);
+  check('区块可上移到顶部', blk.movedToTop, '顺序已改变');
+  check('文本块可删除 / 七天排期不可删', blk.delOk === true && blk.delDays === false,
+        `删文本=${blk.delOk} 删七天=${blk.delDays}`);
+
+  const paintBlk = await evalJs(`(async () => {
+    const C = window.Core, E = window.Engine, P = window.Painter;
+    const W = window.__wss.getWeek();
+    W.blocks = [{ id: 'days', kind: 'days' }];
+    const t = C.addTextBlock(W, 'talk');
+    t.title = '主播想说的话';
+    t.body = '第一行内容\\n第二行内容，稍微长一点看看会不会自动折行处理掉。';
+
+    const results = {};
+    for (const sid of ['16x9','4x5','9x16','1x1']) {
+      const cv = document.createElement('canvas');
+      const r = await P.paint(cv, W, { scale: 1, sizeId: sid });
+      // 文本块区域是否有墨迹（非背景色像素）
+      const box = r.box;
+      const item = box.layoutBlocks.find(x => x.kind === 'text');
+      const ctx = cv.getContext('2d');
+      const gx = box.padX, gy = box.tableTop + item.top;
+      const gw = box.tableW, gh = item.h;
+      const img = ctx.getImageData(Math.round(gx), Math.round(gy), Math.round(gw), Math.round(gh)).data;
+      let ink = 0;
+      for (let i = 0; i < img.length; i += 4) {
+        if (img[i] + img[i+1] + img[i+2] < 600) ink++;
+      }
+      results[sid] = { ink: ink, overflow: (r.overflows || []).length, h: Math.round(item.h) };
+    }
+    return results;
+  })()`);
+
+  const inkOk = Object.values(paintBlk).every(v => v.ink > 200);
+  check('文本块在 4 尺寸下都真的画出了内容', inkOk,
+        Object.entries(paintBlk).map(([k, v]) => `${k}:${v.ink}px`).join(' '));
+  check('常规长度文本不触发截断', Object.values(paintBlk).every(v => v.overflow === 0),
+        Object.entries(paintBlk).map(([k, v]) => `${k}:${v.overflow}`).join(' '));
+
   /* ---------------------------------------------------------- 汇总 */
   const netErrs = logs.filter(l => l.startsWith('[net-error]') || l.startsWith('[EXCEPTION]'));
   check('无 JS 异常 / 资源 404', netErrs.length === 0,

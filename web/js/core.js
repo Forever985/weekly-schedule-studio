@@ -56,6 +56,127 @@
     { key: 'rest',    label: '休息',     text: '休息',       tone: 'rest' }
   ];
 
+  /* ---------------------------------------------------------------- 区块 */
+  /**
+   * 周表不是"只能是七天列表"，而是一叠可排序的区块。
+   *   days —— 七天排期。全场唯一，不能删，但可以上下移动
+   *   text —— 自由文本块。想说的话、公告、本周看点，随便加几个
+   *
+   * 用"行单位"做高度权重：days 固定占 7 个单位（正好等于七天），
+   * 一个文本块默认 1.7 个单位。这样加一块就等于从每行里匀一点高度出来，
+   * 不用让用户去理解百分比。
+   */
+  const BLOCK_KINDS = {
+    days: { label: '七天排期', single: true,  weight: 7 },
+    text: { label: '文本块',   single: false, weight: 2.4 }
+  };
+
+  // 文本块预设。用户点「添加」时按这些起手，省得从空白开始想。
+  // weight 是起手高度，按"这个栏目一般会写多长"定：
+  // 「想说的话」通常是三五句，给得比公告宽一点
+  const TEXT_PRESETS = [
+    { key: 'talk',    label: '主播想说的话', title: '主播想说的话', tone: 'quote', weight: 3.2 },
+    { key: 'notice',  label: '公告 / 须知',  title: '公告',         tone: 'plain', weight: 2.4 },
+    { key: 'highlight', label: '本周看点',   title: '本周看点',     tone: 'plain', weight: 1.8 },
+    { key: 'list',    label: '追番 / 游戏清单', title: '',          tone: 'list',  weight: 2.4 },
+    { key: 'blank',   label: '空白文本块',   title: '',             tone: 'plain', weight: 2.0 }
+  ];
+
+  // 高度档位。给三档比给一个数字好选
+  const WEIGHT_LEVELS = [
+    { id: 's', label: '矮', w: 1.6 },
+    { id: 'm', label: '中', w: 2.6 },
+    { id: 'l', label: '高', w: 4.2 }
+  ];
+
+  function weightLevelOf(w) {
+    let best = WEIGHT_LEVELS[1], bestD = Infinity;
+    WEIGHT_LEVELS.forEach(l => {
+      const d = Math.abs(l.w - (Number(w) || 2.6));
+      if (d < bestD) { bestD = d; best = l; }
+    });
+    return best;
+  }
+
+  /** 区块高度权重（单位 = 一行的高度） */
+  function blockWeight(b) {
+    if (b && b.kind === 'days') return BLOCK_KINDS.days.weight;
+    const w = Number(b && b.weight);
+    return Number.isFinite(w) && w > 0 ? w : BLOCK_KINDS.text.weight;
+  }
+
+  let blockSeq = 0;
+  function newBlockId() {
+    blockSeq += 1;
+    return 'b' + Date.now().toString(36) + blockSeq.toString(36);
+  }
+
+  /**
+   * 补齐 / 迁移区块数组。老数据里没有 blocks，就地补一个 days 块。
+   * 每次读写 week 前都过一遍，避免半残数据把渲染搞崩。
+   */
+  function ensureBlocks(week) {
+    if (!week) return [];
+    if (!Array.isArray(week.blocks) || !week.blocks.length) {
+      week.blocks = [{ id: 'days', kind: 'days' }];
+    }
+    if (!week.blocks.some(b => b && b.kind === 'days')) {
+      week.blocks.unshift({ id: 'days', kind: 'days' });
+    }
+    week.blocks.forEach(b => {
+      if (!b.id) b.id = b.kind === 'days' ? 'days' : newBlockId();
+      if (b.kind === 'text') {
+        if (!Number.isFinite(Number(b.weight)) || Number(b.weight) <= 0) b.weight = BLOCK_KINDS.text.weight;
+        // 从旧版升上来的块权重偏小，给个下限，免得文字压到放不下
+        if (Number(b.weight) < 1.2) b.weight = 2.4;
+        if (!b.align) b.align = 'left';
+        if (!b.tone) b.tone = 'plain';
+        if (b.showTitle == null) b.showTitle = true;
+        if (b.body == null) b.body = '';
+        if (b.title == null) b.title = '';
+      }
+    });
+    return week.blocks;
+  }
+
+  function findBlock(week, id) {
+    return ensureBlocks(week).find(b => b.id === id) || null;
+  }
+
+  function addTextBlock(week, presetKey) {
+    const p = TEXT_PRESETS.find(x => x.key === presetKey) || TEXT_PRESETS[4];
+    const b = {
+      id: newBlockId(),
+      kind: 'text',
+      title: p.title || '',
+      body: '',
+      tone: p.tone || 'plain',
+      weight: p.weight || BLOCK_KINDS.text.weight,
+      align: 'left',
+      showTitle: true
+    };
+    ensureBlocks(week).push(b);
+    return b;
+  }
+
+  function removeBlock(week, id) {
+    const list = ensureBlocks(week);
+    const b = list.find(x => x.id === id);
+    if (!b || b.kind === 'days') return false;   // 七天排期不给删
+    week.blocks = list.filter(x => x.id !== id);
+    return true;
+  }
+
+  /** 移动区块。dir = -1 上移 / +1 下移 */
+  function moveBlock(week, id, dir) {
+    const list = ensureBlocks(week);
+    const i = list.findIndex(x => x.id === id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= list.length) return false;
+    const t = list[i]; list[i] = list[j]; list[j] = t;
+    return true;
+  }
+
   // 主题：色板 + 字体 + 背景质感 + 装饰
   const THEMES = [
     {
@@ -156,7 +277,7 @@
     const days = [];
     for (let i = 0; i < 7; i++) days.push(emptyDay(i));
     return {
-      version: 1,
+      version: 2,
       start: isoDate(monday),
       end: isoDate(addDays(monday, 6)),
       title: '本周周表',
@@ -167,6 +288,7 @@
       layout: 'list',
       accentTarget: 'time',   // time | title —— 强调色只用在一处
       showPortrait: false,
+      blocks: [{ id: 'days', kind: 'days' }],
       days
     };
   }
@@ -231,7 +353,7 @@
     return out;
   }
 
-  function validate(week) {
+  function validate(week, sizeId) {
     const issues = [];
     week.days.forEach((d, i) => {
       dayIssues(d).forEach(x => issues.push(Object.assign({ dow: i }, x)));
@@ -251,6 +373,30 @@
     if (titles.length > 1 && new Set(titles).size === 1) {
       issues.push({ level: 'warn', msg: '七天标题完全一样，可能忘了改' });
     }
+
+    // 文本块：空块和超长块都要提醒
+    const blocks = ensureBlocks(week).filter(b => b.kind === 'text');
+    blocks.forEach(b => {
+      const name = b.title || '文本块';
+      if (!String(b.body || '').trim()) {
+        issues.push({ level: 'warn', msg: `「${name}」还是空的` });
+      } else if (String(b.body).length > 180) {
+        issues.push({ level: 'warn', msg: `「${name}」写得比较长（${String(b.body).length} 字），导出时可能被截断` });
+      }
+    });
+    // 文本块太多会把七天挤扁
+    if (blocks.length >= 4) {
+      issues.push({ level: 'warn', msg: `${blocks.length} 个文本块，七天排期会被挤得很矮，考虑合并一些` });
+    }
+
+    // 画布装不下时如实说，别让用户导出后才发现
+    try {
+      const b = computeBox(sizeId || '16x9', week);
+      if (b.textCramped) {
+        issues.push({ level: 'warn', msg: '附加内容偏多，当前尺寸下它们会很矮；换竖版或减少几块会好些' });
+      }
+    } catch (e) { /* 排版算不出来时不阻塞自检 */ }
+
     const errors = issues.filter(i => i.level === 'error').length;
     return { issues, errors, ok: errors === 0 };
   }
@@ -261,6 +407,10 @@
    * 计算单尺寸的排版盒子。返回的是「该尺寸的真实像素」坐标。
    * 每个尺寸都重新排一次版（不是缩放），所以 16:9 与 4:5 的行高、字号、
    * 立绘位置都各自成立。
+   *
+   * 纵向分配：把可用高度按区块权重切块。权重单位是"一行的高度"，
+   * days 块固定 7 个单位，文本块 1.1~2.7 个单位。这样加一块文本，
+   * 七天每行自然变矮，但七天之间始终等高——不需要用户懂百分比。
    */
   function computeBox(sizeId, week) {
     const size = SIZES.find(s => s.id === sizeId) || SIZES[0];
@@ -296,10 +446,122 @@
     }
 
     const rows = 7;
-    const rowGap = Math.round(isPortrait
+    const blocks = ensureBlocks(week);
+    const gapUnit = isPortrait
       ? H * (week.layout === 'card' ? 0.016 : 0.006)
-      : H * (week.layout === 'card' ? 0.024 : 0.011));
-    const rowH = Math.max(20, Math.floor((tableH - rowGap * (rows - 1)) / rows));
+      : H * (week.layout === 'card' ? 0.024 : 0.011);
+
+    // 区块之间的间距。区块数 = n，间距数 = n-1
+    const blockGap = Math.round(gapUnit * (blocks.length > 1 ? 1.8 : 1));
+    const usable = tableH - blockGap * Math.max(0, blocks.length - 1);
+
+    /*
+     * 纵向分配的顺序很关键，我按"谁更不能将就"来排：
+     *
+     *  1. 七天排期有**硬下限**——行高低于 96px（1920 基准）时，
+     *     七行会粘成一片、字号掉到看不清，那就不叫周表了。
+     *     所以先按行高算死它需要多少，剩下的才给文本块。
+     *  2. 文本块是"能缩的"——字号可以往下掉、内容可以截断，
+     *     它没有资格去挤排期。
+     *
+     * 用权重直接切会翻车：文本块权重调大一点，排期就被压到 49px。
+     * 反过来先保排期，文本块最坏情况下变矮，但周表仍然可读。
+     */
+    const rowGap = Math.round(gapUnit);
+    const hasDays = blocks.some(b => b.kind === 'days');
+
+    /*
+     * 纵向分配。这块踩了三次坑，方案写成下面这样，别再改回去：
+     *
+     *  坑一：给排期一个固定下限（96px）再乘 W/1920，
+     *        4:5 只有 1080 宽，算出来 57px，比正常还矮，七天当场粘连。
+     *        下限必须从**字号**反推 —— 字号已含画布缩放，天然按比例。
+     *  坑二：只设下限不设上限。四块文本时 16:9 直接超出画布 37px。
+     *  坑三：下限和权重各算各的。`1块` 时权重算出文本只值 26px，
+     *        等于加了个看不见的块。下限必须参与分配，不能事后 clamp。
+     *
+     * 最终方案：两轮。
+     *   第一轮 用权重切分，但每块都有地板（排期 = 行高下限×7，文本 = 84px）
+     *   第二轮 把超出可用区的部分，从"高于地板最多"的块身上按比例削
+     * 这样永远不溢出，且没人被削到地板以下。
+     */
+    const kFont = (W / 1920) * (isPortrait ? 1.32 : 1);
+    // 行高下限：正文 1.55 倍。再低七个行就分不清彼此了。
+    const minRowH = Math.round(56 * kFont * 1.55);
+
+    /*
+     * 文本块地板从内容反推：眉标 + 2 行正文 + 内边距。
+     * 给 2 行而不是 3 行 —— 3 行地板太贵，加两块就把行高挤到 53px，
+     * 反而两头都不可读。2 行是"一句话放得下"的最低要求。
+     */
+    const minBodyFont = Math.max(34, Math.round(34 * kFont));
+    const minTextH = Math.round(
+      2 * minBodyFont * 1.62 + minBodyFont * 1.5 + 22 * kFont
+    );
+    const daysFloor = minRowH * rows + rowGap * (rows - 1);
+
+    // 每块的期望高度与地板
+    const wants = blocks.map(b => ({
+      b,
+      want: blockWeight(b),
+      floor: b.kind === 'days' ? daysFloor : minTextH
+    }));
+    const wantSum = wants.reduce((s, x) => s + x.want, 0);
+    let sizes = wants.map(x => usable * x.want / wantSum);
+
+    // 地板不能超过可用区：块太多时地板按比例缩，否则无解
+    let floorSum = wants.reduce((s, x) => s + x.floor, 0);
+    if (floorSum > usable) {
+      const shrink = usable / floorSum;
+      wants.forEach(x => { x.floor = x.floor * shrink; });
+      floorSum = usable;
+    }
+
+    // 第一轮：把低于地板的顶上去
+    sizes = sizes.map((h, i) => Math.max(h, wants[i].floor));
+    // 第二轮：削掉超出部分，从"余量最多"的开始削
+    let total = sizes.reduce((s, h) => s + h, 0);
+    const budget = usable;
+    if (total > budget) {
+      let over = total - budget;
+      // 迭代削：每轮找余量最大的块削，直到削够
+      for (let guard = 0; guard < 60 && over > 0.5; guard++) {
+        const room = sizes.map((h, i) => h - wants[i].floor);
+        const roomSum = room.reduce((s, r) => s + Math.max(0, r), 0);
+        if (roomSum <= 0.5) break;
+        let cut = 0;
+        for (let i = 0; i < sizes.length; i++) {
+          if (room[i] <= 0) continue;
+          const take = Math.min(room[i], over * (room[i] / roomSum));
+          sizes[i] -= take;
+          cut += take;
+        }
+        if (cut <= 0.5) break;
+        over -= cut;
+      }
+    }
+
+    const daysIdx = blocks.findIndex(b => b.kind === 'days');
+    const daysOuterH = daysIdx >= 0 ? sizes[daysIdx] : 0;
+    const rowH = daysIdx >= 0
+      ? Math.max(20, Math.floor((daysOuterH - rowGap * (rows - 1)) / rows))
+      : 0;
+
+    // 逐块算出纵向布局，顺序即用户排序
+    let cursor = 0;
+    const layoutBlocks = blocks.map((b, i) => {
+      const h = Math.max(0, sizes[i]);
+      const item = {
+        id: b.id, kind: b.kind, block: b,
+        top: cursor, h: h, weight: blockWeight(b)
+      };
+      cursor += h + blockGap;
+      return item;
+    });
+
+    // 空间够不够，交给自检去提示，不在这里偷偷截断
+    const textCramped = blocks.some((b, i) =>
+      b.kind !== 'days' && sizes[i] < minTextH * 1.05);
 
     // 字号：以 1920 宽为基准，按宽度等比缩放；竖向版给 1.32 倍补偿
     // （竖向画布窄而高，字太小在手机上吃亏）
@@ -316,6 +578,7 @@
       tableW, tableH,
       portraitW, portraitH,
       hasPortrait: wantsPortrait,
+      blocks, layoutBlocks, blockGap, textCramped,
       rows, rowGap, rowH,
       font: { title: R(104), time: R(68), body: R(56), day: R(50), note: R(38) }
     };
@@ -378,6 +641,15 @@
       lines.push('');
       lines.push(`休息：${offDays.join('、')}，别扑空～`);
     }
+
+    // 附带的文本块也一起带上，否则图和文案对不上
+    ensureBlocks(week).forEach(b => {
+      if (b.kind !== 'text' || !String(b.body || '').trim()) return;
+      lines.push('');
+      if (b.title) lines.push(`【${b.title}】`);
+      lines.push(String(b.body).trim());
+    });
+
     if (week.handle) {
       lines.push('');
       lines.push(week.handle);
@@ -417,8 +689,11 @@
   /* ---------------------------------------------------------------- 导出 */
   const api = {
     WEEKDAY, WEEKDAY_FULL, SIZES, LAYOUTS, TYPES, THEMES, FONT_STACK, GUARD,
+    BLOCK_KINDS, TEXT_PRESETS, WEIGHT_LEVELS, weightLevelOf,
     isoDate, mondayOf, addDays, shortDate,
     createWeek, demoWeek, emptyDay,
+    ensureBlocks, findBlock, addTextBlock, removeBlock, moveBlock,
+    blockWeight, newBlockId,
     typeOf, charLen, validate, dayIssues,
     computeBox, dateRangeText, weekNumber, buildPost,
     loadAll, saveAll, loadSettings, saveSettings,
