@@ -1,0 +1,10 @@
+// app.rc — 资源脚本：把前端文件编进 exe
+#include "resource.h"
+
+IDR_INDEX      RCDATA "web/index.html"
+IDR_CSS        RCDATA "web/style.css"
+IDR_CORE_JS    RCDATA "web/js/core.js"
+IDR_ENGINE_JS  RCDATA "web/js/engine.js"
+IDR_PAINTER_JS RCDATA "web/js/painter.js"
+IDR_UI_JS      RCDATA "web/js/ui.js"
+IDR_ICON       ICON   "src/app.ico"

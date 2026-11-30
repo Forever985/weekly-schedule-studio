@@ -1,0 +1,26 @@
+# 构建中间产物
+.build/
+build/
+
+# 构建产物
+dist/
+
+# 运行时数据（每个用户的周表、导出图、浏览器 profile）
+data/
+
+# 验证脚本的依赖与输出
+tools/node_modules/
+tools/out/
+
+# 编辑器 / 系统
+.vs/
+.idea/
+*.user
+*.suo
+*.VC.db
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 日志
+*.log

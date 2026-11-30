@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>周表工坊</title>
+<!-- 内联图标，避免向宿主请求 favicon.ico（那个路径不在资源表里） -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232b6cf6'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M9 12h14M9 16h14M9 20h9'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============================ 顶栏 ============================ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">周</div>
+      <div class="brand-name">周表工坊<em>Weekly Schedule Studio</em></div>
+    </div>
+
+    <div class="topbar-sep"></div>
+
+    <div class="weeknav">
+      <button id="prevWeek" title="上一周 (Ctrl+←)">‹</button>
+      <div class="wk-label" id="wkLabel">—</div>
+      <button id="nextWeek" title="下一周 (Ctrl+→)">›</button>
+    </div>
+
+    <div class="topbar-sep"></div>
+
+    <button class="btn ghost" id="btnCopyLast" title="以上周为底稿，只改变动项">复制上周</button>
+    <button class="btn ghost" id="btnNew" title="新建一份空白周表">新建</button>
+
+    <div class="spacer"></div>
+
+    <button class="btn ghost" id="btnPost" title="生成可直接贴进动态的文案">生成文案</button>
+    <button class="btn" id="btnSave" title="保存到本机">
+      <span id="saveState">已保存</span>
+    </button>
+    <button class="btn primary" id="btnExport">导出 PNG</button>
+  </header>
+
+  <!-- ============================ 左：编辑 ============================ -->
+  <aside class="editor">
+
+    <div class="sect">
+      <div class="sect-hd"><h3>基础信息</h3></div>
+      <div class="row2">
+        <div class="field">
+          <label>标题</label>
+          <input class="input" id="inTitle" placeholder="本周周表" maxlength="24">
+        </div>
+        <div class="field">
+          <label>频道 / 署名</label>
+          <input class="input" id="inHandle" placeholder="@你的频道" maxlength="24">
+        </div>
+      </div>
+      <div class="field">
+        <label>副标题 <span style="color:#b9c0cc">（固定档说明，选填）</span></label>
+        <input class="input" id="inSubtitle" placeholder="例：固定档 周三 / 周六 20:00" maxlength="40">
+      </div>
+      <div class="field">
+        <label>角注 <span style="color:#b9c0cc">（时区等，选填）</span></label>
+        <input class="input" id="inTz" placeholder="例：均为北京时间 UTC+8" maxlength="40">
+      </div>
+    </div>
+
+    <div class="sect">
+      <div class="sect-hd">
+        <h3>本周七天</h3>
+        <span class="mini" id="dayCounter">—</span>
+      </div>
+      <div class="daylist" id="dayList"></div>
+    </div>
+
+  </aside>
+
+  <!-- ============================ 中：预览 ============================ -->
+  <main class="stage">
+    <div class="stage-toolbar">
+      <div class="sizetabs" id="sizeTabs"></div>
+      <div class="spacer"></div>
+      <div class="zoomctl">
+        <span>缩放</span>
+        <input type="range" id="zoom" min="40" max="100" value="100" step="1">
+        <span id="zoomVal" style="font-family:var(--ui-mono);min-width:30px">70%</span>
+      </div>
+    </div>
+    <div class="stage-body">
+      <div id="canvasHost"></div>
+    </div>
+  </main>
+
+  <!-- ============================ 右：设计 ============================ -->
+  <aside class="side">
+
+    <div class="sect">
+      <div class="sect-hd"><h3>版式</h3></div>
+      <div class="layouts" id="layoutList"></div>
+    </div>
+
+    <div class="sect">
+      <div class="sect-hd"><h3>主题</h3></div>
+      <div class="themes" id="themeList"></div>
+    </div>
+
+    <div class="sect">
+      <div class="sect-hd"><h3>强化项</h3></div>
+      <div class="srow">
+        <span>强调色用在</span>
+        <div class="seg" id="segAccent">
+          <button data-v="time">时间</button>
+          <button data-v="title">标题</button>
+        </div>
+      </div>
+      <div class="srow">
+        <span>立绘位</span>
+        <div class="seg" id="segPortrait">
+          <button data-v="0">关</button>
+          <button data-v="1">开</button>
+        </div>
+      </div>
+      <div id="portraitBox" style="margin-top:8px"></div>
+    </div>
+
+    <div class="sect">
+      <div class="sect-hd">
+        <h3>排版自检</h3>
+        <span class="mini" id="guardCount">—</span>
+      </div>
+      <div class="guard" id="guardList"></div>
+    </div>
+
+  </aside>
+</div>
+
+<!-- ============================ 文案弹层 ============================ -->
+<div class="modal-mask" id="postMask">
+  <div class="modal">
+    <div class="modal-hd">
+      <h2>动态文案</h2>
+      <span style="font-size:11px;color:var(--ui-ink3)">直接复制粘贴到 B 站动态</span>
+      <button class="x" id="postClose">×</button>
+    </div>
+    <div class="modal-bd">
+      <textarea class="postbox" id="postText" spellcheck="false"></textarea>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" id="postClose2">关闭</button>
+      <button class="btn primary" id="postCopy">复制全部</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/core.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/painter.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

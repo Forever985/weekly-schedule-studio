@@ -1,0 +1,13 @@
+{
+  "name": "weekly-schedule-studio-tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Verification harness for Weekly Schedule Studio (CDP driven)",
+  "scripts": {
+    "verify": "node verify.js",
+    "renders": "node render-suite.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

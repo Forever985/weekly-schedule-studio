@@ -1,0 +1,11 @@
+# 统一换行处理：避免 Windows/Unix 来回切换时整文件变动
+* text=auto
+
+# 批处理必须是 CRLF，否则某些 cmd 解析会出问题
+*.bat text eol=crlf
+
+# 二进制
+*.ico binary
+*.png binary
+*.exe binary
+*.lib binary
