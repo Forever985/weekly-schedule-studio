@@ -29,19 +29,48 @@
     <div class="topbar-sep"></div>
 
     <button class="btn ghost" id="btnCopyLast" title="以上周为底稿，只改变动项">复制上周</button>
+    <button class="btn ghost" id="btnTpl" title="把这一份存成模版，以后一键套用">模版</button>
     <button class="btn ghost" id="btnNew" title="新建一份空白周表">新建</button>
+    <button class="btn ghost danger" id="btnClear" title="把这一周的排期内容全部清掉（要打字确认）">清空</button>
 
     <div class="spacer"></div>
 
     <button class="btn ghost" id="btnPost" title="生成可直接贴进动态的文案">生成文案</button>
+    <!--
+      数据接口。这两个按钮存在的意义不只是"备份"：
+      导出 → 用 AI 或脚本改 JSON → 导入，是这份数据唯一
+      不需要手点的编辑方式。所以措辞用「数据」而不是「备份」。
+    -->
+    <button class="btn ghost" id="btnData" title="导出 / 导入 JSON（给 AI 或脚本用）">数据</button>
     <button class="btn" id="btnSave" title="保存到本机">
       <span id="saveState">已保存</span>
     </button>
-    <button class="btn primary" id="btnExport">导出 PNG</button>
+    <!--
+      导出位置。
+      用户：「我要能简单访问到我的导出的 png 图片的位置。
+      不能每次导出之后再点击弹出的文件夹，这太麻烦了。」
+
+      所以这个按钮常驻在导出旁边 —— 不用先导出一次才能找到文件夹。
+      它不打开资源管理器，而是弹一个面板：显示目录路径 + 最近几张图，
+      点其中一张就直接在资源管理器里选中它。比"打开文件夹然后自己找"少两步。
+    -->
+    <div class="export-wrap">
+      <button class="btn primary" id="btnExport">导出 PNG</button>
+      <button class="btn ghost btn-export-dir" id="btnExportDir"
+              title="看导出目录和最近的几张图">位置</button>
+    </div>
   </header>
 
   <!-- ============================ 左：编辑 ============================ -->
   <aside class="editor">
+
+    <div class="sect">
+      <div class="sect-hd">
+        <h3>做一份什么</h3>
+        <span class="mini">切换后会保留已写内容</span>
+      </div>
+      <div class="docpick" id="docPick"></div>
+    </div>
 
     <div class="sect">
       <div class="sect-hd"><h3>基础信息</h3></div>
@@ -67,13 +96,26 @@
 
     <div class="sect">
       <div class="sect-hd">
-        <h3>本周七天</h3>
+        <h3 id="rowsHeading">本周七天</h3>
         <div class="sect-tools">
           <span class="mini" id="dayCounter">—</span>
-          <button class="linkbtn" id="btnToggleAll" title="一次展开/收起全部七天">展开全部</button>
+          <button class="linkbtn" id="btnToggleAll" title="一次展开/收起全部">展开全部</button>
         </div>
       </div>
       <div class="daylist" id="dayList"></div>
+      <div class="rowbar" id="rowBar">
+        <button class="btn ghost sm" id="btnAddRow">＋ 加一条</button>
+        <button class="btn ghost sm" id="btnDelRow">－ 删末条</button>
+        <span class="mini" id="rowHint"></span>
+      </div>
+    </div>
+
+    <div class="sect" id="eventSect">
+      <div class="sect-hd">
+        <h3 id="eventHeading">本周活动</h3>
+        <span class="mini" id="eventMini">整周维度，最多一个</span>
+      </div>
+      <div class="event-panel" id="eventPanel"></div>
     </div>
 
     <div class="sect">
@@ -83,7 +125,7 @@
       </div>
       <div class="blocklist" id="blockList"></div>
       <div class="addbar">
-        <button class="btn ghost sm" id="btnAddBlock">＋ 添加文本块</button>
+        <button class="btn ghost sm" id="btnAddBlock">＋ 添加区块</button>
         <div class="addmenu" id="addMenu"></div>
       </div>
     </div>
@@ -104,6 +146,7 @@
     <div class="stage-body">
       <div id="canvasHost"></div>
     </div>
+    <div class="stage-meta" id="canvasMeta"></div>
   </main>
 
   <!-- ============================ 右：设计 ============================ -->
@@ -119,15 +162,58 @@
       <div class="themes" id="themeList"></div>
     </div>
 
+    <!-- ============ 颜色 ============ -->
     <div class="sect">
-      <div class="sect-hd"><h3>强化项</h3></div>
+      <div class="sect-hd">
+        <h3>颜色</h3>
+        <button class="mini" id="btnColorsReset" title="把所有颜色恢复成当前主题的默认值">恢复默认</button>
+      </div>
+
+      <!--
+        一键配色：给一个主色，自动推整套。
+        用户说「颜色太单调」，很多时候是不知道配什么好 ——
+        比让他对着九个取色盘一个个试要省事。
+      -->
       <div class="srow">
-        <span>强调色用在</span>
-        <div class="seg" id="segAccent">
-          <button data-v="time">时间</button>
-          <button data-v="title">标题</button>
+        <span>一键配色</span>
+        <div class="quickpal" id="quickPal"></div>
+      </div>
+
+      <div class="colorlist" id="colorList"></div>
+
+      <div class="srow cw-toggle">
+        <span>深夜底色</span>
+        <div class="seg" id="segDarkBase">
+          <button data-v="0">浅</button>
+          <button data-v="1">深</button>
         </div>
       </div>
+    </div>
+
+    <!--
+      ============ 背景图 ============
+      和「强化项」里的立绘位是两件事，所以分成两块，不放在一起：
+        立绘 = 前景，占一块矩形，把正文挤到一边
+        背景 = 垫底，铺满画布，不占任何空间
+      放在同一块里会让人以为必须二选一。
+    -->
+    <div class="sect">
+      <div class="sect-hd">
+        <h3>背景图</h3>
+        <button class="mini" id="btnBgClear" hidden>移除</button>
+      </div>
+      <div id="bgBox"></div>
+    </div>
+
+    <div class="sect">
+      <div class="sect-hd"><h3>强化项</h3></div>
+      <!--
+        立绘位：开关 + 它自己那一整块区域（上传框 / 预览卡 / 调参）。
+        两样东西必须**紧挨着**，中间不许插别的东西 —— 一旦插入，
+        「开关管的是下面这块」这个视觉因果关系就断了。
+        导出签名原来就插在这两者之间，用户的反馈很直接：
+        「不知道干啥用的，插在立绘位和立绘位上传之间」。
+      -->
       <div class="srow">
         <span>立绘位</span>
         <div class="seg" id="segPortrait">
@@ -139,6 +225,26 @@
     </div>
 
     <div class="sect">
+      <div class="sect-hd"><h3>导出</h3></div>
+      <!--
+        导出签名：在图右下角打一行「导出于 2026.12.01 20:51」。
+
+        它和立绘毫无关系，是「导出这张图时要不要带时间水印」，
+        所以归到自己的区块里。说明文字也写清楚它到底长什么样 ——
+        原来的说明是给写代码的人看的（"文件里的时间戳关不掉"），
+        用户读完仍然不知道自己勾的是什么。
+      -->
+      <div class="srow">
+        <span>图上印导出时刻</span>
+        <div class="seg" id="segStamp">
+          <button data-v="0">关</button>
+          <button data-v="1">开</button>
+        </div>
+      </div>
+      <div class="hintline">导出时在图的右下角写一行小字，形如「导出于 2026.12.01 20:51」。想在图上留个版本痕迹就开着；发出去不想露出时刻就关掉。</div>
+    </div>
+
+    <div class="sect">
       <div class="sect-hd">
         <h3>排版自检</h3>
         <span class="mini" id="guardCount">—</span>
@@ -147,6 +253,34 @@
     </div>
 
   </aside>
+</div>
+
+<!-- ============================ 导出位置面板 ============================ -->
+<!--
+  为什么是个面板而不是直接 ShellExecute 打开目录：
+  目录里一年下来可能有几百张导出图，打开文件夹之后用户还得自己找。
+  面板里直接列出最近 8 张（真实读磁盘，不是前端记的账），
+  点哪张就在资源管理器里选中哪张。
+-->
+<div class="modal-mask" id="expMask">
+  <div class="modal modal-exp">
+    <div class="modal-hd">
+      <h2>导出位置</h2>
+      <span style="font-size:11px;color:var(--ui-ink3)">点文件名直接在资源管理器里选中</span>
+      <button class="x" id="expClose">×</button>
+    </div>
+    <div class="modal-bd">
+      <div class="exp-pathrow">
+        <code class="exp-path" id="expPath">读取中…</code>
+        <button class="btn ghost" id="expOpenDir" title="打开这个目录">打开目录</button>
+        <button class="btn ghost" id="expCopyPath" title="复制路径">复制路径</button>
+      </div>
+      <div class="exp-list" id="expList"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" id="expClose2">关闭</button>
+    </div>
+  </div>
 </div>
 
 <!-- ============================ 文案弹层 ============================ -->
@@ -167,8 +301,136 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<!-- ============================ 数据弹层 ============================ -->
+<!--
+  这里是 AI / 脚本进出的唯一门口。
+  做成一个弹层而不是两个独立动作，是因为这两件事必须一起被理解：
+  有人会以为"导入"是找回备份，其实是**替换当前这一份**。
+-->
+<div class="modal-mask" id="dataMask">
+  <div class="modal modal-data">
+    <div class="modal-hd">
+      <h2>数据</h2>
+      <span style="font-size:11px;color:var(--ui-ink3)">JSON · 给 AI 或脚本读写</span>
+      <button class="x" id="dataClose">×</button>
+    </div>
 
+    <div class="modal-bd">
+      <div class="data-tabs">
+        <button class="data-tab on" data-tab="out">导出</button>
+        <button class="data-tab" data-tab="in">导入</button>
+      </div>
+
+      <!-- 导出 -->
+      <div class="data-pane" id="paneOut">
+        <p class="data-note">
+          这份 JSON 就是当前这张图的全部内容。改完再导回来即可，
+          也可以直接交给 AI 或脚本批量生成。
+        </p>
+        <textarea class="postbox databox" id="dataOut" spellcheck="false" readonly></textarea>
+        <div class="data-tips">
+          <span>校验：<code>node tools/wss.js check 文件.json</code></span>
+          <span>格式：<code>node tools/wss.js schema</code></span>
+        </div>
+        <!--
+          数据到底存在哪。
+          绿色版用户最关心"整个文件夹拷走能不能带走数据"，
+          所以把真实路径写出来，而不是说一句"存在本机"。
+        -->
+        <div class="dataloc">
+          <span class="dataloc-k">存放在</span>
+          <code id="dataLoc">—</code>
+          <button class="mini" id="btnDataDir" title="打开数据所在文件夹">打开</button>
+        </div>
+      </div>
+
+      <!-- 导入 -->
+      <div class="data-pane" id="paneIn" style="display:none">
+        <p class="data-note">
+          粘贴一份 JSON，或者选一个文件。<strong>导入会替换当前这一份的内容</strong>，
+          但不会动你别的周。
+        </p>
+        <textarea class="postbox databox" id="dataIn" spellcheck="false"
+                  placeholder="把 JSON 粘在这里…"></textarea>
+        <div class="data-actions">
+          <button class="btn ghost sm" id="dataPick">选文件…</button>
+          <input type="file" id="dataFile" accept=".json,application/json" hidden>
+          <span class="mini" id="dataHint"></span>
+        </div>
+        <div class="datareport" id="dataReport"></div>
+      </div>
+    </div>
+
+    <div class="modal-ft">
+      <button class="btn ghost" id="dataClose2">关闭</button>
+      <button class="btn" id="dataCopy">复制</button>
+      <button class="btn primary" id="dataApply" style="display:none">导入到当前这份</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ 清空确认 ============================ -->
+<!--
+  一键清空，但必须打字确认。
+
+  --- 为什么不是"再点一次确认" ---
+  用户要的是"一键清空 + 防误触"。这两件事天然拉扯：
+  一键越顺，误触的代价越大。二级确认（弹个框点"确定"）挡不住手快 ——
+  用户看到框就顺手点了，肌肉记忆比思考快。
+
+  所以这里要求**把周次打一遍**（比如 2026-12-01）。理由：
+    ① 打字是"不可顺手完成"的动作，必须真的读一下屏幕
+    ② 打的这串正好是"我要清的是哪一周"，顺手把对象也确认了
+    ③ 打错就点不了 —— 门槛是自解释的，不需要用户理解"为什么这么设计"
+
+  而且清空是**可撤销**的（见 ui.js 里的 undoClear），
+  所以下面还写清了"清完之后 15 秒内可以撤回"。防误触不能只靠拦，
+  更要靠"错了能回来"—— 前者是堵，后者是给退路，后者才让人敢用。
+-->
+<div class="modal-mask" id="clearMask">
+  <div class="modal modal-clear">
+    <div class="modal-hd">
+      <h2>清空这一周的排期</h2>
+      <span style="font-size:11px;color:var(--ui-ink3)">不可自动恢复 · 但可以当场撤回</span>
+      <button class="x" id="clearClose">×</button>
+    </div>
+
+    <div class="modal-bd">
+      <p class="clear-lead">
+        这会清掉 <b id="clearWeekLabel">—</b> 的<b>全部排期内容</b>
+        （每行的时间、标题、备注、重点标记、场次，以及活动信息、礼物清单）。<br>
+        标题、主播名、主题、配色、背景图、立绘、版式这些<b>都不会动</b>。
+      </p>
+
+      <div class="clear-typing">
+        <label for="clearInput">想清楚的话，把下面这串打一遍：</label>
+        <code id="clearCode">----</code>
+        <input class="input" id="clearInput" type="text" autocomplete="off"
+               spellcheck="false" placeholder="在这里照着打">
+      </div>
+
+      <div class="clear-note">
+        清完之后画面下方会出现一个「撤回」按钮，<b>15 秒内</b>点它可以整份还原。
+        超过时间就只能用「数据」里导出的 JSON 恢复了 ——
+        平时记得偶尔导一份存着。
+      </div>
+    </div>
+
+    <div class="modal-ft">
+      <button class="btn ghost" id="clearCancel">算了</button>
+      <button class="btn danger-solid" id="clearGo" disabled>清空</button>
+    </div>
+  </div>
+</div>
+
+<div class="undo-bar" id="undoBar">
+  <span id="undoText">已清空这一周</span>
+  <button class="undo-act" id="undoGo">撤回</button>
+  <span class="undo-left" id="undoLeft">15s</span>
+  <button class="undo-x" id="undoX" title="不要了">×</button>
+</div>
+
+<div class="toast" id="toast"></div>
 <script src="js/core.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/painter.js"></script>

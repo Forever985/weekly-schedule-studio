@@ -114,6 +114,11 @@ if errorlevel 1 ( echo ERROR: build failed & exit /b 1 )
 echo [5/5] done.
 echo.
 for %%f in ("%OUT%\WeeklyScheduleStudio.exe") do echo   BUILD OK  %%~zf bytes  -^>  %OUT%\WeeklyScheduleStudio.exe
+echo.
+echo   NOTE: web\ resources are embedded into the exe as RCDATA.
+echo         Any edit to web\*.html / *.css / js\*.js REQUIRES a rebuild,
+echo         otherwise the exe still serves the OLD code and tests will lie.
+echo         (node tools/verify.js runs the exe, not the source files.)
 
 if /i "%~1"=="run" start "" "%OUT%\WeeklyScheduleStudio.exe"
 endlocal

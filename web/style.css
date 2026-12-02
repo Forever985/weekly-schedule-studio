@@ -113,6 +113,27 @@ button { cursor: pointer; border: none; background: none; }
 .btn.ghost:hover { background: var(--ui-line-soft); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 
+/*
+ * 危险动作。
+ *
+ * 「清空」是整个界面里唯一一个**会毁掉内容**的按钮，所以它必须
+ * 一眼看出和旁边那排（复制上周/模版/新建）不是一类东西。
+ * 但也不能做成一颗大红灯 —— 那会让整个顶栏显得脏，
+ * 而且天天看着一个红色按钮，人对红色就钝了。
+ *
+ * 折中：平时只是灰字（和 ghost 一样安静），
+ * 悬停才转红。危险感只在"手要按下去"那一刻出现。
+ */
+.btn.danger { color: var(--ui-danger); }
+.btn.danger:hover { background: #fdeaea; color: var(--ui-danger); }
+.btn.danger:disabled { color: var(--ui-danger); }
+.btn.danger:not(:disabled) { cursor: pointer; }
+
+/* 弹窗里那颗"真的要清空"按钮：实心红，按下前最后一层提示 */
+.btn.danger-solid { background: var(--ui-danger); color: #fff; }
+.btn.danger-solid:hover { background: #cf3f3f; color: #fff; }
+.btn.danger-solid:disabled { background: #e9b8b8; color: #fff; opacity: 1; }
+
 /* ---------------------------------------------------------------- 左：编辑区 */
 .editor {
   background: var(--ui-panel);
@@ -162,6 +183,63 @@ button { cursor: pointer; border: none; background: none; }
 .input::placeholder { color: #b9c0cc; }
 
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* ---------------------------------------------------------------- 文档类型 */
+/* 五选一，竖排卡片。不用横向 tab 是因为左栏只有 320px 出头，
+   五个 tab 挤一挤每个不到 60px，中文标签放不下。 */
+.docpick { display: flex; flex-direction: column; gap: 5px; }
+
+.docbtn {
+  display: flex; align-items: center; gap: 9px;
+  width: 100%; padding: 7px 9px;
+  border: 1px solid var(--ui-line); border-radius: 8px;
+  background: #fff; text-align: left;
+  transition: border-color .12s, background .12s, box-shadow .12s;
+}
+.docbtn:hover { border-color: #c9d6f5; background: #fbfcff; }
+.docbtn.on {
+  border-color: var(--ui-accent);
+  background: var(--ui-accent-soft);
+  box-shadow: 0 0 0 1px rgba(43, 108, 246, .1);
+}
+
+.doc-ico {
+  width: 26px; height: 22px; flex: 0 0 auto;
+  display: flex; flex-direction: column; gap: 2.5px; justify-content: center;
+}
+.doc-ico i {
+  display: block; height: 3px; border-radius: 1.5px;
+  background: #ccd3df;
+  transition: background .12s;
+}
+/* 每个类型用自己的行节奏，让图标能"读出"是几条 */
+.docbtn.on .doc-ico i { background: var(--ui-accent); }
+.docbtn.on .doc-ico i:first-child { opacity: .45; }
+
+.doc-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.doc-txt b {
+  font-size: 12.5px; font-weight: 600; color: var(--ui-ink);
+  line-height: 1.25;
+}
+.doc-txt span {
+  font-size: 10.5px; color: var(--ui-ink3);
+  font-family: var(--ui-mono); letter-spacing: .01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 生活分享没有序号，徽章退化成一个点 */
+.day-badge.is-dot { font-size: 15px; line-height: 1; padding-bottom: 2px; }
+
+/* 加一条 / 删末条 */
+.rowbar {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: 7px;
+}
+.rowbar .mini { margin-left: auto; font-size: 10.5px; color: var(--ui-ink3); font-family: var(--ui-mono); }
+/* .btn.sm 默认 width:100%（给"添加区块"那种整行按钮用的），这里要按内容宽 */
+.rowbar .btn.sm { width: auto; flex: 0 0 auto; }
+.rowbar .btn[disabled] { opacity: .42; cursor: default; }
+.rowbar .btn[disabled]:hover { background: none; border-color: var(--ui-line); color: var(--ui-ink2); }
 
 /* 日期行 */
 .daylist { display: flex; flex-direction: column; gap: 6px; }
@@ -232,6 +310,64 @@ button { cursor: pointer; border: none; background: none; }
   padding-top: 9px;
 }
 .day-body.hidden { display: none; }
+
+/* ---------- 一天多场：展开体里纵向排开的「场次卡」 ---------- */
+/*
+ * 第一张卡（主条目）不画左边线也不画抬头 —— 它就是"这一天"本身。
+ * 后续场次用一条左侧竖线 + 「第 N 场」标出来，读起来是
+ * 「这一天，接着还有」，而不是「并列的好几天」。
+ */
+.entry-card {
+  display: grid; gap: 7px;
+  padding: 8px 0 0 10px;
+  border-left: 2px solid var(--ui-line);
+  margin-left: 2px;
+}
+.entry-card.is-main {
+  padding: 0; margin-left: 0; border-left: 0;
+}
+/* 主条目下方还有场次时，留一道浅分隔 */
+.entry-card.is-main + .entry-card { margin-top: 2px; }
+
+.entry-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; margin-bottom: 1px;
+}
+.entry-no {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .02em;
+  color: var(--ui-accent);
+  background: var(--ui-accent-soft);
+  padding: 1px 6px; border-radius: 4px;
+}
+.entry-del {
+  font-size: 10.5px; color: var(--ui-ink3);
+  padding: 1px 4px; border-radius: 4px;
+}
+.entry-del:hover { color: var(--ui-danger); background: #fdeaea; }
+
+.entry-addwrap { display: grid; gap: 4px; margin-top: 2px; }
+.btn.entry-add {
+  width: 100%;
+  border: 1px dashed var(--ui-line);
+  background: transparent;
+  color: var(--ui-ink2);
+  font-size: 11.5px;
+}
+.btn.entry-add:hover {
+  border-color: var(--ui-accent);
+  color: var(--ui-accent);
+  background: var(--ui-accent-soft);
+}
+
+/* 收起状态下摘要末尾的「+2 场」 */
+.multi-mark {
+  margin-left: 6px;
+  font-size: 10px; font-weight: 700;
+  color: var(--ui-accent);
+  background: var(--ui-accent-soft);
+  padding: 1px 5px; border-radius: 4px;
+  vertical-align: 1px;
+}
 
 /* ============================ 附加内容区块 ============================ */
 .blocklist { display: flex; flex-direction: column; gap: 6px; }
@@ -321,6 +457,46 @@ button { cursor: pointer; border: none; background: none; }
   border-radius: 5px;
 }
 .addmenu button:hover { background: var(--ui-accent-soft); color: var(--ui-accent); }
+.addmenu button.is-gift-item {
+  border-top: 1px solid var(--ui-line-soft);
+  margin-top: 3px; font-weight: 600; color: var(--ui-accent);
+}
+.addmenu button:disabled { color: var(--ui-ink3); font-weight: 400; cursor: default; }
+.addmenu button:disabled:hover { background: none; color: var(--ui-ink3); }
+
+/* ---- 本周活动面板 ---- */
+.event-panel { display: flex; flex-direction: column; gap: 7px; }
+.event-row { display: flex; gap: 5px; }
+.event-row .input { flex: 1; }
+.ev-days button { flex: 1; min-width: 0; padding: 4px 0; }
+.ev-days button.off { color: var(--ui-ink3); text-decoration: line-through; }
+.ev-days button.off.on { text-decoration: none; }
+
+/* ---- 礼物区 ---- */
+.blk.is-gift { border-left: 3px solid var(--ui-accent); }
+.blk-tag.gift { background: var(--ui-accent-soft); color: var(--ui-accent); }
+.gift-edit { display: flex; flex-direction: column; gap: 6px; }
+.gift-list { display: flex; flex-direction: column; gap: 5px; }
+.gift-row {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 5px 6px; border-radius: 6px;
+  background: var(--ui-line-soft);
+}
+.gift-l1 { display: grid; grid-template-columns: 62px minmax(0, 1fr) 22px; gap: 4px; align-items: center; }
+.gift-l2 { display: grid; grid-template-columns: 74px 108px minmax(0, 1fr); gap: 4px; align-items: center; }
+.gift-f { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.gift-f > span {
+  font-size: 10px; color: var(--ui-ink3); flex: none;
+  font-family: var(--ui-mono);
+}
+.gift-f .input { min-width: 0; flex: 1; }
+.gift-row .input { width: 100%; padding: 4px 6px; font-size: 11.5px; min-width: 0; }
+.gift-row select.input { padding: 4px 2px; }
+.gift-row .gift-thr { text-align: right; }
+.gift-row .btn.sm.danger {
+  width: 22px; height: 22px; padding: 0; line-height: 1;
+  font-size: 14px; display: flex; align-items: center; justify-content: center;
+}
 
 .typechips { display: flex; flex-wrap: wrap; gap: 4px; }
 .tchip {
@@ -332,6 +508,33 @@ button { cursor: pointer; border: none; background: none; }
 }
 .tchip:hover { background: #e6e9f0; }
 .tchip.on { background: var(--ui-accent); color: #fff; border-color: var(--ui-accent); }
+
+/* 自定义标签：虚线底，和预设区分开；选中后同样是实心 */
+.tchip.is-ghost {
+  background: transparent; color: var(--ui-ink3);
+  border: 1px dashed var(--ui-line);
+}
+.tchip.is-ghost:hover { color: var(--ui-accent); border-color: var(--ui-accent); background: transparent; }
+.tchip.is-custom { cursor: text; }
+
+.tchip-custom { display: inline-flex; align-items: center; gap: 2px; }
+
+/* 删除自定义标签的 ×：贴着 chip 右侧，平时浅，hover 才变红 */
+.tchip-x {
+  width: 15px; height: 15px; padding: 0; line-height: 1;
+  border-radius: 4px; font-size: 13px;
+  background: transparent; color: var(--ui-ink3);
+  border: 1px solid transparent;
+}
+.tchip-x:hover { background: #fdeaea; color: var(--ui-danger); }
+
+.tchip-input {
+  width: 88px; padding: 3px 6px; font-size: 11px;
+  border-radius: 5px; font-family: inherit;
+  border: 1px solid var(--ui-accent);
+  background: var(--ui-panel, #fff); color: var(--ui-ink);
+  outline: none;
+}
 
 .hintline {
   font-size: 10.5px; color: var(--ui-ink3); line-height: 1.5;
@@ -376,12 +579,39 @@ button { cursor: pointer; border: none; background: none; }
 .zoomctl { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--ui-ink3); }
 .zoomctl input[type=range] { width: 82px; accent-color: var(--ui-accent); }
 
+/*
+ * 画布舞台。
+ *
+ * 这里原来是 `display:grid; place-items:center` —— 内容比容器高时，
+ * 居中的图表会**上下都被裁掉**，而且外层滚动条滚不到被裁的部分。
+ * 画布现在会自动延展（可能到 1.75 倍高），必须能整张滚到。
+ *
+ * 所以改成三件事：
+ *   - align-content:start  纵向从顶部开始排，不居中裁切
+ *   - justify-items:center 横向仍然居中
+ *   - overflow-y:auto      高了就滚
+ * 底部那段 padding 是让画布不贴着滚动区边缘。
+ */
 .stage-body {
   flex: 1;
-  display: grid; place-items: center;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  overflow-y: auto;
+  overflow-x: hidden;
   padding: 30px 24px 40px;
   min-height: 0;
 }
+/* 画布下方一行实际尺寸。字号比正文小一档，不抢戏，但必须看得见 */
+.stage-meta {
+  padding: 0 14px 8px;
+  text-align: center;
+  font-size: 11px;
+  font-family: var(--ui-mono);
+  color: var(--ui-ink3);
+  min-height: 16px;
+}
+.stage-meta.warn { color: #b4712a; }
 #canvasHost {
   box-shadow: 0 2px 10px rgba(20, 30, 60, .10), 0 12px 40px rgba(20, 30, 60, .08);
   border-radius: 3px;
@@ -427,9 +657,17 @@ button { cursor: pointer; border: none; background: none; }
   display: flex; align-items: flex-start; gap: 9px;
   border: 1.5px solid var(--ui-line); border-radius: 8px;
   padding: 8px 9px; text-align: left; background: #fff;
+  /*
+   * 版式按钮缺 transition —— 主题按钮有（见上面 .theme），
+   * 这里漏了，所以点下去边框和高亮是"啪"地跳过去，没有过渡。
+   * 用户说"切换也没动效了"，一半原因在这里。
+   */
+  transition: border-color .16s, box-shadow .16s, background .16s;
 }
 .layout:hover { border-color: #c9d1de; }
 .layout.on { border-color: var(--ui-accent); box-shadow: 0 0 0 3px rgba(43,108,246,.11); }
+/* 按下时轻微回弹，让"这一下点到了"有反馈 */
+.layout:active { background: #f7f9fc; }
 .layout-ico {
   width: 30px; height: 24px; flex: 0 0 auto; border-radius: 4px;
   background: #f0f2f6; padding: 3px; display: flex; flex-direction: column; gap: 2px;
@@ -472,6 +710,37 @@ button { cursor: pointer; border: none; background: none; }
 .portrait-prev img { width: 34px; height: 34px; object-fit: contain; border-radius: 4px; background: #f0f2f6; }
 .portrait-prev .x { margin-left: auto; color: var(--ui-ink3); font-size: 15px; padding: 2px 5px; border-radius: 4px; }
 .portrait-prev .x:hover { background: #f0e6e6; color: var(--ui-danger); }
+
+/* 立绘的大小/方位 —— 和上面那张预览卡之间留一点缝，否则像是同一行 */
+.portrait-tune { margin-top: 6px; }
+.portrait-tune .srow { margin: 0 0 5px; }
+.portrait-tune .srow:last-child { margin-bottom: 0; }
+.portrait-tune .seg button { padding: 3px 8px; font-size: 10.5px; }
+
+/* ---------------------------------------------------------------- 背景图 */
+
+/*
+ * 滑杆行要独占一行，不能沿用 .srow 的 space-between。
+ *
+ * .srow 是「左边一个词、右边一组按钮」，中间用 space-between 推到头。
+ * 滑杆不是按钮：它要撑满中间的宽度，标签贴左、数值贴右，滑杆自己吃掉
+ * 剩余空间。用 space-between 的话滑杆只有内容宽（很窄一条），拖不准。
+ */
+.bg-slider-row { gap: 8px; }
+.bg-slider-row > span:first-child { flex: 0 0 auto; min-width: 42px; }
+.bg-slider-row .slider { flex: 1 1 auto; width: auto; min-width: 0; }
+.bg-slider-row .slider-val { flex: 0 0 auto; min-width: 36px; }
+
+/* 预览卡里的图要看得出构图，不能像立绘那样给个小方块 */
+.bg-prev img { width: 56px; height: 34px; object-fit: cover; }
+
+/*
+ * 滤镜按钮一行放七个会挤。允许换行，且缩紧内边距 ——
+ * 七个中文两字标签在 236px 宽的侧栏里，不换行只能靠缩写，
+ * 而"柔化/黑白/暖调"缩成单字就没人看得懂了。
+ */
+.bg-filter-seg { flex-wrap: wrap; justify-content: flex-end; }
+.bg-filter-seg button { padding: 3px 7px; font-size: 10.5px; }
 
 /* ---------------------------------------------------------------- 校验条 */
 .guard {
@@ -517,12 +786,235 @@ button { cursor: pointer; border: none; background: none; }
   display: flex; gap: 8px; justify-content: flex-end;
   padding: 12px 16px; border-top: 1px solid var(--ui-line);
 }
+
+/* ---------------------------------------------------------------- 清空确认 */
+.modal-clear { width: min(520px, 100%); }
+.clear-lead {
+  margin: 0 0 14px; font-size: 12.5px; line-height: 1.85; color: var(--ui-ink2);
+}
+.clear-lead b { color: var(--ui-ink); }
+.clear-typing {
+  background: #fbfcfd; border: 1px solid var(--ui-line);
+  border-radius: 9px; padding: 12px 14px;
+}
+.clear-typing label { display: block; font-size: 11.5px; color: var(--ui-ink3); }
+/*
+ * 要打的那串用等宽字体 + 字距拉开。
+ * 目的是"看得清、抄不错"—— 它是 2026-12-01 这种带连字符的串，
+ * 比例字体下 1 和 l、0 和 O 容易看混，打错一次用户会以为是自己笨。
+ */
+.clear-typing code {
+  display: block; margin: 8px 0;
+  font-family: var(--ui-mono); font-size: 17px; font-weight: 700;
+  letter-spacing: .06em; color: var(--ui-ink);
+  padding: 7px 10px; background: #fff; border-radius: 6px;
+  border: 1px dashed var(--ui-line);
+}
+.clear-typing .input { width: 100%; font-family: var(--ui-mono); letter-spacing: .04em; }
+.clear-note {
+  margin-top: 12px; font-size: 11px; line-height: 1.75; color: var(--ui-ink3);
+}
+.clear-note b { color: var(--ui-ink2); }
+
+/*
+ * 「撤回」浮条。
+ *
+ * 清空之后才有、15 秒后自己消失。放成浮条而不是弹窗，
+ * 是因为它**不该打断用户**：他已经按下清空了，此刻要的是
+ * "接着干活"，而不是被一个框拦住问"你确定吗"（那是确认框的活，
+ * 已经在前面做过了）。浮条只是把退路放在手边。
+ */
+.undo-bar {
+  position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 14px);
+  z-index: 90;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px 10px 16px;
+  background: #22262f; color: #fff;
+  border-radius: 10px;
+  box-shadow: 0 10px 34px rgba(16, 22, 38, .30);
+  font-size: 12.5px;
+  opacity: 0; pointer-events: none;
+  transition: opacity .16s, transform .16s;
+}
+.undo-bar.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.undo-bar .undo-act {
+  font-weight: 700; color: #7fb2ff; padding: 2px 6px; border-radius: 5px;
+}
+.undo-bar .undo-act:hover { background: rgba(127, 178, 255, .16); }
+.undo-bar .undo-left { color: rgba(255,255,255,.5); font-family: var(--ui-mono); font-size: 11.5px; }
+.undo-bar .undo-x { color: rgba(255,255,255,.45); font-size: 15px; padding: 0 2px; }
+.undo-bar .undo-x:hover { color: #fff; }
 .postbox {
   width: 100%; min-height: 280px; resize: vertical;
   border: 1px solid var(--ui-line); border-radius: 8px;
   padding: 12px; font-size: 12.5px; line-height: 1.85;
   font-family: var(--ui-mono); background: #fbfcfd;
   user-select: text;
+}
+
+/* ---------------------------------------------------------------- 数据弹层 */
+.modal-data { width: min(760px, 100%); }
+
+.data-tabs { display: flex; gap: 4px; margin-bottom: 12px; }
+.data-tab {
+  padding: 5px 14px; border-radius: 7px; font-size: 12.5px;
+  font-weight: 600; color: var(--ui-ink2); background: var(--ui-line-soft);
+}
+.data-tab:hover { background: #e5e8ee; }
+.data-tab.on { background: var(--ui-accent); color: #fff; }
+
+.data-note {
+  margin: 0 0 10px; font-size: 12px; line-height: 1.75; color: var(--ui-ink2);
+}
+.data-note strong { color: var(--ui-ink); }
+
+/*
+ * 等宽字体 + 可选中。
+ * 全局 body 是 user-select:none（防误选界面文字），
+ * 这里必须显式放开，否则用户复制不了 JSON —— 整个功能就废了。
+ */
+.databox {
+  min-height: 300px; max-height: 44vh; resize: vertical;
+  user-select: text; -webkit-user-select: text;
+  tab-size: 2;
+}
+.databox[readonly] { background: #f7f8fa; color: var(--ui-ink2); }
+
+.data-tips {
+  display: flex; flex-wrap: wrap; gap: 6px 16px;
+  margin-top: 8px; font-size: 11px; color: var(--ui-ink3);
+}
+.data-tips code {
+  font-family: var(--ui-mono); font-size: 10.5px;
+  background: var(--ui-line-soft); padding: 2px 5px; border-radius: 4px;
+  user-select: text; -webkit-user-select: text;
+}
+
+.data-actions {
+  display: flex; align-items: center; gap: 10px; margin-top: 10px;
+}
+.data-actions .mini { color: var(--ui-ink3); font-size: 11px; }
+
+/* 数据存放位置：一行路径 + 一个「打开」 */
+.dataloc {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 10px; padding: 7px 9px;
+  background: var(--ui-line-soft); border-radius: 6px;
+  font-size: 11px; color: var(--ui-ink2);
+}
+.dataloc-k { flex: 0 0 auto; color: var(--ui-ink3); }
+.dataloc code {
+  flex: 1 1 auto; min-width: 0;
+  font-family: var(--ui-mono); font-size: 10.5px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  user-select: text; -webkit-user-select: text;
+}
+.dataloc .mini { flex: 0 0 auto; }
+
+/* 导入报告：三档严重度各一色，和自检面板保持同一套语义 */
+/*
+ * 输入框和报告在同一个弹层里，两个都设 overflow 会出现嵌套滚动条 ——
+ * 用户滚到一半滚不动了，因为光标在外层而不是内层。
+ *
+ * 做法：报告**不滚动**，让外层 .modal-bd 统一滚。
+ * 报告本身最多几条到十几条，整体滚动比内嵌小窗口好读。
+ */
+.datareport {
+  margin-top: 12px; display: flex; flex-direction: column; gap: 5px;
+}
+.datareport:empty { margin-top: 0; }
+
+/* 导入页的输入框矮一点，给下面的报告让位置 */
+#paneIn .databox { min-height: 190px; max-height: 30vh; }
+.dr-item {
+  display: flex; gap: 8px; align-items: flex-start;
+  padding: 7px 10px; border-radius: 6px; font-size: 12px; line-height: 1.6;
+}
+.dr-item .dr-g { flex: 0 0 auto; font-weight: 800; }
+.dr-item .dr-w { font-family: var(--ui-mono); font-size: 11px; opacity: .8; }
+.dr-item .dr-f { display: block; margin-top: 3px; opacity: .82; font-size: 11.5px; }
+.dr-item.e { background: #fdeceb; color: #a5302b; }
+.dr-item.s { background: #fdf5e6; color: #90601a; }
+.dr-item.n { background: var(--ui-accent-soft); color: #1f4fb8; }
+.dr-item.k { background: #eaf6ef; color: #1f7a4e; }
+
+/* ---------------------------------------------------------------- 导出位置 */
+
+/*
+ * 顶栏「导出 PNG」+「位置」贴在一起，共用一条缝。
+ *
+ * 为什么不让「位置」单独站一个按钮位：它和导出是同一件事的两个动作
+ * （做出来 / 去哪儿拿），分开摆的话视觉上像两个不相干的功能，
+ * 用户不会想到"原来不用先导出也能找到目录"。
+ */
+.export-wrap { display: flex; gap: 0; }
+.export-wrap .btn.primary { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.btn-export-dir {
+  border-top-left-radius: 0; border-bottom-left-radius: 0;
+  border-left: 1px solid rgba(255,255,255,.28);
+  padding-left: 10px; padding-right: 10px;
+}
+
+.modal-exp { width: min(680px, 100%); }
+
+.exp-pathrow {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; background: var(--ui-line-soft); border-radius: 8px;
+}
+.exp-path {
+  flex: 1 1 auto; min-width: 0;
+  font-family: var(--ui-mono); font-size: 11px; color: var(--ui-ink2);
+  /*
+   * 折行，不省略。
+   *
+   * 这里原来是 `overflow:hidden; text-overflow:ellipsis; white-space:nowrap`，
+   * 一行放不下就截后半截 —— 实测 476px 的宽度装不下 548px 的路径，
+   * 被截掉的正好是末尾的 `\exports`。
+   *
+   * 而被截掉的这一段，恰恰是用户想看的那个答案（"东西到底在哪"）。
+   * 中间那一长串用户名和项目目录名反而是他不关心的。截断的方向选错了。
+   *
+   * 换成折行之后，两行就能装全 548px。行高多出 16px，面板高 463px，
+   * 完全不是问题。
+   */
+  white-space: pre-wrap; word-break: break-all; line-height: 1.45;
+  user-select: text; -webkit-user-select: text;
+}
+.exp-pathrow .btn { flex: 0 0 auto; padding: 4px 10px; font-size: 12px; }
+
+/*
+ * 列表：文件名一行，右对齐时间 + 体积。
+ *
+ * 每行都是 <button>，所以键盘 Tab 也能走 —— 用户可能想全键盘操作，
+ * 用 div + onclick 就把他挡在外面了。
+ */
+.exp-list {
+  margin-top: 10px; display: flex; flex-direction: column; gap: 4px;
+  max-height: 46vh; overflow-y: auto;
+}
+.exp-item {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; text-align: left;
+  padding: 8px 10px; border-radius: 8px;
+  background: #fff; border: 1px solid var(--ui-line);
+  font-size: 12.5px; color: var(--ui-ink);
+  transition: border-color .14s, background .14s;
+}
+.exp-item:hover { border-color: var(--ui-accent); background: var(--ui-accent-soft); }
+.exp-item:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
+.exp-name {
+  flex: 1 1 auto; min-width: 0;
+  font-family: var(--ui-mono); font-size: 11.5px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.exp-when { flex: 0 0 auto; font-size: 11px; color: var(--ui-ink3); font-variant-numeric: tabular-nums; }
+.exp-size {
+  flex: 0 0 52px; text-align: right;
+  font-size: 11px; color: var(--ui-ink3); font-variant-numeric: tabular-nums;
+}
+.exp-empty {
+  padding: 22px 10px; text-align: center;
+  font-size: 12px; color: var(--ui-ink3);
 }
 
 /* ---------------------------------------------------------------- 空态 / Toast */
@@ -565,5 +1057,388 @@ button { cursor: pointer; border: none; background: none; }
   image-rendering: auto;
 }
 
+/*
+ * 换版式时画布淡入。
+ *
+ * 只在 week.layout 变了的时候由 renderCanvas 加上这个类（见 ui.js），
+ * **不能**给 .canvas 常驻 animation —— 拖滑杆时几十毫秒重绘一次，
+ * 常驻淡入会变成"一直在抖"。
+ *
+ * --- 为什么用户说"还是没有一个动画效果" ---
+ *
+ * 老版本真的在跑（实测 0.2 → 0.56 → 0.84 → 0.99，历时 0.18s），
+ * 但用户看不见。原因是**淡入的方向反了**：
+ *
+ *   #canvasHost 是 background:#fff，画布本身也基本是白底。
+ *   画布从 opacity 0 淡入，露出来的是底下的**白**；
+ *   而周表的纸面也是**白**。白淡入白，等于什么都没发生。
+ *
+ * 只有正文那几行深色字在淡入，而字本来就细，0.18s 太快看不出来。
+ *
+ * 修法：让容器在动画期间露出一层**浅灰底**，画布淡入时是从灰底浮上来，
+ * 对比度立刻有了；同时把时长拉到 0.26s、位移放大到 1.2%，肉眼可辨。
+ * 动画结束把灰底撤掉，静止状态下容器仍然是白的（导出无关，这是 UI 层）。
+ */
+@keyframes wssFadeIn {
+  from { opacity: 0; transform: scale(.988) translateY(4px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.canvas.fade-in { animation: wssFadeIn .26s cubic-bezier(.22,.61,.36,1) both; }
+
+/*
+ * 动画期间容器垫一层浅灰。
+ *
+ * 用 :has() 跟着子元素的 fade-in 类走，就不用在 JS 里加/删两个类 ——
+ * 少一处"两个类必须同步"的耦合。WebView2 是 Chromium 内核，:has() 可用。
+ */
+#canvasHost:has(> .canvas.fade-in) { background: #eef1f5; }
+
+/* 尊重系统设置：开了「减少动态效果」就不要动 */
+@media (prefers-reduced-motion: reduce) {
+  .canvas.fade-in { animation: none; }
+  .layout, .theme { transition: none; }
+}
+
 /* 预览区滚动时不出现白边 */
 .stage-body { overflow: auto; }
+
+/* ================================================================ 时间字段 */
+
+/*
+ * 一行里放「开播 → 下播 [时长]」。
+ *
+ * 为什么不用两行：左栏本来就窄，两行会让每张场次卡高出一截，
+ * 一天两场时列表会长到需要滚很久。一行放下，代价是每个输入框窄一些，
+ * 但时间只有 5 个字符，够用。
+ */
+.timefield-row {
+  display: flex; align-items: center; gap: 5px;
+}
+.timefield-row .input-time {
+  flex: 1 1 0; min-width: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .3px;
+  padding: 5px 2px;
+}
+.timefield-arrow {
+  flex: 0 0 auto; color: var(--ui-ink3); font-size: 11px; line-height: 1;
+}
+/* 时长徽章：只读，故意做得不像输入框 */
+.timefield-dur {
+  flex: 0 0 auto;
+  font-size: 10px; font-weight: 600;
+  color: var(--ui-accent);
+  background: var(--ui-accent-soft);
+  border-radius: 4px;
+  padding: 2px 5px;
+  white-space: nowrap;
+  min-width: 0;
+}
+.timefield-dur.is-empty { display: none; }
+
+/* 时长快捷条 */
+.timefield-quick {
+  display: flex; flex-wrap: wrap; gap: 4px;
+  margin-top: 5px;
+}
+.durbtn {
+  font-size: 10px; font-weight: 600;
+  color: var(--ui-ink2);
+  background: #fff;
+  border: 1px solid var(--ui-line);
+  border-radius: 5px;
+  padding: 2px 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color .12s, color .12s, background .12s;
+}
+.durbtn:hover { border-color: var(--ui-accent); color: var(--ui-accent); background: var(--ui-accent-soft); }
+.durbtn.is-more { padding: 2px 5px; color: var(--ui-ink3); }
+
+/* ================================================================ 时间选择浮层 */
+
+.timepop {
+  position: fixed;
+  z-index: 9000;
+  background: #fff;
+  border: 1px solid var(--ui-line);
+  border-radius: 9px;
+  box-shadow: 0 8px 28px rgba(20, 26, 40, .16), 0 1px 3px rgba(20, 26, 40, .08);
+  padding: 8px;
+  width: 196px;
+  user-select: none;
+}
+.timepop-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2px 6px;
+  border-bottom: 1px solid var(--ui-line-soft);
+  margin-bottom: 6px;
+}
+.timepop-cur {
+  font-size: 13px; font-weight: 700;
+  color: var(--ui-accent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .5px;
+}
+.timepop-clear {
+  font-size: 10.5px; color: var(--ui-ink3);
+  padding: 1px 5px; border-radius: 4px;
+  cursor: pointer;
+}
+.timepop-clear:hover { color: var(--ui-danger); background: #fdeeee; }
+
+/*
+ * 两列滚轮。
+ *
+ * 用固定高度 + 滚动，而不是把 24 个小时全铺开 ——
+ * 铺开的话浮层会高到盖住输入框本身，用户看不到自己在改哪一格。
+ */
+.timepop-cols {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  height: 148px;
+}
+.timepop-col {
+  overflow-y: auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 3px;
+  align-content: start;
+  padding-right: 2px;
+}
+.timepop-col::-webkit-scrollbar { width: 6px; }
+.timepop-col::-webkit-scrollbar-thumb { background: var(--ui-line); border-radius: 3px; }
+.timepop-cell {
+  font-size: 11px; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-ink2);
+  background: #fff;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 3px 0;
+  cursor: pointer;
+}
+.timepop-cell:hover { background: var(--ui-line-soft); }
+.timepop-cell.on {
+  background: var(--ui-accent); color: #fff;
+  border-color: var(--ui-accent);
+}
+
+/* 浮层里的常用时长 */
+.timepop-durs {
+  display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
+  margin-top: 7px; padding-top: 7px;
+  border-top: 1px solid var(--ui-line-soft);
+}
+.timepop-durlab {
+  font-size: 10px; color: var(--ui-ink3); width: 100%;
+}
+.timepop-dur {
+  font-size: 10px; font-weight: 600;
+  color: var(--ui-ink2); background: var(--ui-line-soft);
+  border-radius: 5px; padding: 3px 7px;
+  cursor: pointer;
+}
+.timepop-dur:hover { background: var(--ui-accent-soft); color: var(--ui-accent); }
+
+/* ================================================================ 常用时长管理 */
+
+.durmgr { width: 236px; }
+.durmgr-list { max-height: 180px; overflow-y: auto; }
+.durmgr-row {
+  display: flex; align-items: center; gap: 5px;
+  padding: 3px 2px;
+  font-size: 11.5px; color: var(--ui-ink);
+}
+.durmgr-txt { flex: 1 1 0; font-variant-numeric: tabular-nums; }
+.durmgr-act {
+  font-size: 10.5px; color: var(--ui-ink3);
+  border: 1px solid var(--ui-line);
+  border-radius: 4px;
+  padding: 1px 5px;
+  cursor: pointer;
+  background: #fff;
+}
+.durmgr-act:hover { color: var(--ui-accent); border-color: var(--ui-accent); }
+.durmgr-act.is-del:hover { color: var(--ui-danger); border-color: var(--ui-danger); }
+.durmgr-act.is-ok { color: var(--ui-accent); border-color: var(--ui-accent); }
+.durmgr-add {
+  display: flex; align-items: center; gap: 4px;
+  margin-top: 7px; padding-top: 7px;
+  border-top: 1px solid var(--ui-line-soft);
+  font-size: 10.5px; color: var(--ui-ink3);
+}
+.input-mini {
+  width: 34px; padding: 2px 3px;
+  font-size: 11px; text-align: center;
+  border: 1px solid var(--ui-line); border-radius: 4px;
+  -moz-appearance: textfield;
+}
+.input-mini::-webkit-outer-spin-button,
+.input-mini::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* ================================================================ 复制到其他天 */
+
+.copypop { width: 208px; }
+.copypop-list {
+  max-height: 210px; overflow-y: auto;
+  margin-bottom: 7px;
+}
+.copypop-row {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 3px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 11.5px; color: var(--ui-ink);
+}
+.copypop-row:hover { background: var(--ui-line-soft); }
+.copypop-row input { flex: 0 0 auto; }
+.copypop-name { flex: 1 1 0; }
+.copypop-tag {
+  flex: 0 0 auto;
+  font-size: 9.5px; color: var(--ui-ink3);
+  background: var(--ui-line-soft);
+  border-radius: 3px; padding: 1px 4px;
+}
+/* 已有内容的那天给个提醒色：覆盖是会造成实打实的内容丢失 */
+.copypop-tag.is-full { color: var(--ui-warn); background: #fdf6e8; }
+.copypop-acts {
+  display: flex; justify-content: space-between; gap: 6px;
+  padding-top: 7px;
+  border-top: 1px solid var(--ui-line-soft);
+}
+
+/* ================================================================ 模版 */
+
+.tplpop { width: 248px; }
+.tpl-save {
+  display: flex; gap: 5px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--ui-line-soft);
+  margin-bottom: 6px;
+}
+.tpl-save .input { flex: 1 1 0; min-width: 0; font-size: 11.5px; padding: 4px 6px; }
+.tpl-list { max-height: 200px; overflow-y: auto; }
+.tpl-row {
+  display: flex; align-items: center; gap: 5px;
+  padding: 4px 2px;
+  font-size: 11.5px;
+}
+.tpl-name {
+  flex: 1 1 0; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--ui-ink);
+}
+.tpl-meta { flex: 0 0 auto; font-size: 9.5px; color: var(--ui-ink3); }
+.tpl-act {
+  flex: 0 0 auto;
+  font-size: 10.5px; color: var(--ui-ink2);
+  border: 1px solid var(--ui-line);
+  border-radius: 4px;
+  padding: 1px 5px;
+  cursor: pointer;
+  background: #fff;
+}
+.tpl-act:hover { color: var(--ui-accent); border-color: var(--ui-accent); }
+.tpl-act.is-del:hover { color: var(--ui-danger); border-color: var(--ui-danger); }
+
+/* ============================ 颜色面板 ============================ */
+
+/*
+ * 每行一个色位：标签 | 色块 | 十六进制 | 复位
+ *
+ * 为什么给十六进制输入框：做直播的人经常是从 OBS、皮套、封面里
+ * 抠出来的色值，直接粘贴比在色轮上找半天准得多。
+ */
+.colorlist {
+  display: flex; flex-direction: column;
+  gap: 1px;
+  margin: 2px 0 4px;
+}
+
+.cw {
+  display: grid;
+  grid-template-columns: 1fr 26px 62px 20px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px 4px 0;
+  border-radius: 5px;
+  font-size: 11.5px;
+  color: var(--ui-ink2);
+}
+.cw + .cw { border-top: 1px solid var(--ui-line-soft); }
+.cw:hover { background: rgba(0, 0, 0, .022); }
+
+.cw-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/*
+ * 原生取色器在 Chromium 里默认是个方框带内边距，各家浏览器表现还不一样。
+ * 这里统一压成一个 22×22 的圆角块，去掉内边距和边框。
+ */
+.cw-pick {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px; height: 22px;
+  padding: 0; border: 1px solid var(--ui-line);
+  border-radius: 5px;
+  background: none;
+  cursor: pointer;
+}
+.cw-pick::-webkit-color-swatch-wrapper { padding: 0; }
+.cw-pick::-webkit-color-swatch { border: none; border-radius: 4px; }
+.cw-pick::-moz-color-swatch { border: none; border-radius: 4px; }
+
+.cw-hex {
+  width: 100%;
+  padding: 2px 4px;
+  font-family: var(--ui-mono);
+  font-size: 10.5px;
+  letter-spacing: .03em;
+  text-align: center;
+  color: var(--ui-ink2);
+  background: #f4f5f8;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  outline: none;
+}
+.cw-hex:focus {
+  border-color: var(--ui-accent);
+  background: #fff;
+  color: var(--ui-ink);
+}
+
+.cw-rst {
+  width: 18px; height: 18px;
+  display: grid; place-items: center;
+  font-size: 12px; line-height: 1;
+  color: var(--ui-ink3);
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity .12s;
+}
+.cw:hover .cw-rst { opacity: 1; }
+.cw.custom .cw-rst { opacity: .75; }
+.cw-rst:hover:not(:disabled) { background: #eceef3; color: var(--ui-ink); }
+.cw-rst:disabled { opacity: 0; cursor: default; }
+.cw:hover .cw-rst:disabled { opacity: .22; }
+
+/* 改过的项留一道左侧标记，一眼看得出哪些不是主题默认 */
+.cw.custom { box-shadow: inset 2px 0 0 var(--ui-accent); padding-left: 6px; }
+
+/* 和背景对比太低 —— 不拦，但要让人看见 */
+.cw.weak .cw-label { color: var(--ui-danger); font-weight: 600; }
+.cw.weak .cw-hex { background: rgba(220, 60, 60, .08); }
+
+/* --- 一键配色：一排色点 --- */
+.quickpal { display: flex; gap: 5px; }
+.qp-dot {
+  width: 19px; height: 19px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, .10);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .10);
+  cursor: pointer;
+  transition: transform .1s;
+}
+.qp-dot:hover { transform: scale(1.16); }
+.qp-dot:active { transform: scale(.96); }
+
+/* 深夜底色开关单独一行，和前后的分隔线一致 */
+.cw-toggle { border-top: 1px solid var(--ui-line-soft); }
