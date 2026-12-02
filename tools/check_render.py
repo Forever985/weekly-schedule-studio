@@ -37,6 +37,63 @@ def count_ink(im, box, bg, thr):
     return n, tot
 
 
+def longest_blank_run(im, box, bg, thr=45):
+    """正文区内最长的连续空白高度（px）。
+
+    只扫 tableTop 起的正文区，不含头部到正文之间的分隔留白 ——
+    那块是「头部下沿 + 首行上留白」的叠加，是设计的一部分。
+    """
+    px = im.load()
+    W, H = im.size
+    step = max(1, int(box['rowH'] / 8) if box['rowH'] > 8 else 1)
+    scan_y0 = int(box['tableTop'])
+    scan_y1 = int(min(H - box['padY'], box['tableTop'] + box['tableH']))
+    longest, cur = 0, 0
+    for y in range(scan_y0, scan_y1, step):
+        n, t = count_ink(im, (box['padX'], y, box['padX'] + box['contentW'], y + 1), bg, thr)
+        cur = cur + 1 if n == 0 else 0
+        longest = max(longest, cur)
+    return longest * step
+
+
+def blank_limit(box, layout):
+    """连续空白的上限。
+
+    参照基准是「行高 + 行间距」而不是 rowH：
+    塌陷表现为「本该有内容的一整行空了」，量级是 rowH+rowGap；
+    而行内上下留白 + 行间距是行距本身，本来就在 rowH 量级内，
+    用 rowH 当分母等于把行距当成塌陷（16:9 list 版 54px 就是这么误报的）。
+    """
+    pitch = box['rowH'] + box['rowGap']
+    factor = 1.05 if layout == 'minimal' else 0.72
+    return max(24, int(pitch * factor))
+
+
+def self_test(case, bg):
+    """判据自检：能通过，也必须抓得住真的塌陷。
+
+    一个只会在正常图上打勾的判据是没有价值的 —— 它放宽到多大都没人知道。
+    这里主动抹掉一整行，要求判据必须报警；抓不到就说明阈值被改松了。
+    """
+    from PIL import ImageDraw
+    path = os.path.join(OUTDIR, case['file'])
+    box = case['box']
+    im = Image.open(path).convert('RGB')
+    base = longest_blank_run(im, box, bg)
+    limit = blank_limit(box, case['layout'])
+
+    # 抹掉第 4 行（索引 3），模拟漏画一整行
+    mut = im.copy()
+    d = ImageDraw.Draw(mut)
+    y0 = int(box['tableTop'] + 3 * (box['rowH'] + box['rowGap']))
+    d.rectangle([int(box['padX']), y0,
+                 int(box['padX'] + box['contentW']), y0 + int(box['rowH'])],
+                fill=bg)
+    erased = longest_blank_run(mut, box, bg)
+    ok = erased > limit
+    return base, erased, limit, ok
+
+
 def check(path, box, layout, expect_rows=7):
     im = Image.open(path).convert('RGB')
     W, H = im.size
@@ -55,15 +112,53 @@ def check(path, box, layout, expect_rows=7):
     info['bg'] = bg
 
     # 2) 四边安全边距：靠近边缘的窄条里不应有墨（防止内容溢出画布）
+    #
+    #    例外：顶部的主色边饰带。
+    #    背景现在只在最上方画一条极薄的主色横带（有意为之的装饰），
+    #    它贯穿整幅宽度、厚度只有几个像素。判据本意是抓"正文被挤出画布"，
+    #    而正文溢出绝不会表现为"一条从头到尾均匀、贴着第 0 行的色带"。
+    #    所以先量一下最上面几行的墨迹覆盖宽度：如果连续若干行都是
+    #    "整行 90% 以上都有墨"，那就是边饰带，往下跳过它的厚度再判。
+    #    否则 9:16 这种窄画布上，2160px 的整条带子会被当成溢出（实测误报）。
     edge = max(4, min(box['padX'], box['padY']) // 3)
+
+    def band_thickness():
+        """最顶上有多少行是"整行铺满"的边饰带
+
+        不能用 count_ink —— 它隔 2 像素取样，而边饰带只有 4px 高，
+        取样点会漏掉整条。这里逐行全宽度数，判据是"这一行 90% 以上
+        的列都与背景不同"。正文溢出永远不是这个形状。
+        """
+        if W <= 0:
+            return 0
+        row_full = 0
+        for y in range(min(edge, H)):
+            same = 0
+            for x in range(0, W, 2):
+                if diff(px[x, y], bg) <= 40:
+                    same += 1
+            total = len(range(0, W, 2))
+            if total and (total - same) > total * 0.90:
+                row_full += 1
+            else:
+                break
+        return row_full
+
+    top_skip = band_thickness()
+    if top_skip:
+        info['top_band'] = top_skip
+
     for name, strip in [
-        ('上', (0, 0, W, edge)),
+        ('上', (0, top_skip, W, max(top_skip + 1, edge))),
         ('下', (0, H - edge, W, H)),
-        ('左', (0, 0, edge, H)),
-        ('右', (W - edge, 0, W, H)),
+        ('左', (0, top_skip, edge, H)),
+        ('右', (W - edge, top_skip, W, H)),
     ]:
+        y0s, y1s = strip[1], strip[3]
+        if y1s <= y0s:
+            continue          # 边饰带把整条上边都吃掉了，没有可判的区域
         n, t = count_ink(im, strip, bg, 40)
-        if n > t * 0.30:
+        if t > 0 and n > t * 0.30:
             fails.append(f'{name}边缘 {edge}px 内墨迹过多（{n}/{t}），内容可能溢出')
 
     # 3) 头部：标题必须有墨
@@ -116,23 +211,10 @@ def check(path, box, layout, expect_rows=7):
 
     # 6) 不该出现「长条连续空白」（排版塌陷 / 大块漏画）
     #    行间隙本来就是空白，所以要按连续长度判断，而不是数散点。
-    step = max(1, int(box['rowH'] / 8) if box['rowH'] > 8 else 1)
-    blank_flags = []
-    for y in range(box['padY'], H - box['padY'], step):
-        n, t = count_ink(im, (box['padX'], y,
-                              box['padX'] + box['contentW'], y + 1), bg, 45)
-        blank_flags.append(n == 0)
-
-    longest, cur = 0, 0
-    for f in blank_flags:
-        cur = cur + 1 if f else 0
-        longest = max(longest, cur)
-    longest_px = longest * step
+    #    检测范围与上限的推导见 longest_blank_run / blank_limit。
+    longest_px = longest_blank_run(im, box, bg)
     info['longest_blank'] = f'{longest_px}px'
-    # 极简版整行只有一行字，垂直居中后上下留白本来就大（这是它的设计语言），
-    # 所以判据放宽到一行高度；列表条有徽章+标签撑满，可以更严。
-    factor = 1.05 if layout == 'minimal' else 0.60
-    limit = max(24, int(box['rowH'] * factor))
+    limit = blank_limit(box, layout)
     if longest_px > limit:
         fails.append(f'存在 {longest_px}px 连续空白（上限 {limit}px），排版可能有塌陷')
 
@@ -168,6 +250,22 @@ def main():
         total += len(fails)
 
     print(f'\n=== {len(cases)} cases, {total} problems ===')
+
+    # 判据自检：拿第一张 list 版当作靶子，抹掉一行必须报警
+    probe = next((c for c in cases if c['layout'] == 'list'), None)
+    if probe and os.path.exists(os.path.join(OUTDIR, probe['file'])):
+        pim = Image.open(os.path.join(OUTDIR, probe['file'])).convert('RGB')
+        bg = pim.getpixel((2, 2))
+        try:
+            base, erased, limit, ok = self_test(probe, bg)
+            status = 'OK' if ok else 'FAIL'
+            print(f'[判据自检 {status}] 基线 {base}px / 上限 {limit}px / 抹掉一行后 {erased}px')
+            if not ok:
+                print('         - 阈值过松：抹掉一整行都没报警，这条判据已经失效')
+                total += 1
+        except Exception as e:  # noqa: BLE001 自检失败不该掩盖主结果
+            print(f'[判据自检 SKIP] {e}')
+
     return 0 if total == 0 else 1
 
 

@@ -1,0 +1,174 @@
+{
+  "version": 5,
+  "doc": "weekly",
+  "start": "2026-12-07",
+  "end": "2026-12-13",
+  "title": "本周周表",
+  "subtitle": "固定档：周三 / 周六 20:00",
+  "handle": "@你的频道",
+  "timezoneNote": "",
+  "theme": "macaron",
+  "layout": "list",
+  "accentTarget": "time",
+  "colors": {},
+  "darkBase": false,
+  "showPortrait": false,
+  "portraitScale": 1,
+  "portraitSide": "right",
+  "portraitLayer": "front",
+  "portraitOpacity": 0.85,
+  "showBg": true,
+  "bgImage": "",
+  "bgOpacity": 0.55,
+  "bgClarity": 60,
+  "bgDim": 0.35,
+  "bgFilter": "none",
+  "showStamp": true,
+  "event": {
+    "key": "birthday",
+    "dayDow": 5,
+    "customText": "",
+    "note": ""
+  },
+  "gifts": [
+    {
+      "tier": "captain",
+      "item": "生日限定舰长礼",
+      "threshold": 0,
+      "deadline": "",
+      "pack": "生日回礼包",
+      "note": ""
+    }
+  ],
+  "blocks": [
+    {
+      "id": "days",
+      "kind": "days"
+    },
+    {
+      "id": "blk1",
+      "kind": "text",
+      "title": "主播想说的话",
+      "body": "这周有点感冒，声音可能不太稳，大家见谅。\n周末想聊聊新企划，也想听听你们的想法。",
+      "tone": "quote",
+      "weight": 3.2,
+      "align": "left",
+      "showTitle": true
+    },
+    {
+      "id": "blk2",
+      "kind": "gift",
+      "title": "礼物与福利",
+      "weight": 3,
+      "showTitle": true
+    }
+  ],
+  "stash": {},
+  "days": [
+    {
+      "dow": 0,
+      "off": false,
+      "sessions": [
+        {
+          "time": "20:00",
+          "endTime": "21:00",
+          "type": "talk",
+          "typeText": "",
+          "title": "上周回顾 + 下周规划",
+          "note": "",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "dow": 1,
+      "off": false,
+      "sessions": [
+        {
+          "time": "20:00",
+          "endTime": "22:00",
+          "type": "sing",
+          "typeText": "",
+          "title": "点歌开放",
+          "note": "",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "dow": 2,
+      "off": true,
+      "sessions": [
+        {
+          "time": "",
+          "endTime": "",
+          "type": "rest",
+          "typeText": "",
+          "title": "休息",
+          "note": "",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "dow": 3,
+      "off": false,
+      "sessions": [
+        {
+          "time": "20:00",
+          "endTime": "23:00",
+          "type": "game",
+          "typeText": "",
+          "title": "新作首发",
+          "note": "首发",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "dow": 4,
+      "off": false,
+      "sessions": [
+        {
+          "time": "22:00",
+          "endTime": "23:30",
+          "type": "collab",
+          "typeText": "",
+          "title": "双人联动",
+          "note": "嘉宾待定",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "dow": 5,
+      "off": false,
+      "sessions": [
+        {
+          "time": "20:00",
+          "endTime": "23:00",
+          "type": "talk",
+          "typeText": "",
+          "title": "生日回 · 一起过",
+          "note": "生日回",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "dow": 6,
+      "off": true,
+      "sessions": [
+        {
+          "time": "",
+          "endTime": "",
+          "type": "rest",
+          "typeText": "",
+          "title": "休息",
+          "note": "",
+          "highlight": false
+        }
+      ]
+    }
+  ]
+}

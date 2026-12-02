@@ -1,0 +1,128 @@
+{
+  "version": 5,
+  "doc": "list",
+  "start": "2026-12-07",
+  "end": "2026-12-12",
+  "title": "清单",
+  "subtitle": "",
+  "handle": "@你的频道",
+  "timezoneNote": "",
+  "theme": "mint",
+  "layout": "list",
+  "accentTarget": "time",
+  "colors": {},
+  "darkBase": false,
+  "showPortrait": false,
+  "portraitScale": 1,
+  "portraitSide": "right",
+  "portraitLayer": "front",
+  "portraitOpacity": 0.85,
+  "showBg": true,
+  "bgImage": "",
+  "bgOpacity": 0.55,
+  "bgClarity": 60,
+  "bgDim": 0.35,
+  "bgFilter": "none",
+  "showStamp": true,
+  "event": null,
+  "gifts": [],
+  "blocks": [
+    {
+      "id": "days",
+      "kind": "days"
+    }
+  ],
+  "stash": {},
+  "days": [
+    {
+      "dow": 0,
+      "off": false,
+      "sessions": [
+        {
+          "time": "",
+          "endTime": "",
+          "type": "game",
+          "typeText": "",
+          "title": "《某某》二周目",
+          "note": "进度 3/10",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "dow": 1,
+      "off": false,
+      "sessions": [
+        {
+          "time": "",
+          "endTime": "",
+          "type": "game",
+          "typeText": "",
+          "title": "《某某某》全成就",
+          "note": "差 2 个",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "dow": 2,
+      "off": false,
+      "sessions": [
+        {
+          "time": "",
+          "endTime": "",
+          "type": "watch",
+          "typeText": "",
+          "title": "新番追看清单",
+          "note": "4 部",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "dow": 3,
+      "off": false,
+      "sessions": [
+        {
+          "time": "",
+          "endTime": "",
+          "type": "sing",
+          "typeText": "",
+          "title": "想练的歌",
+          "note": "5 首",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "dow": 4,
+      "off": false,
+      "sessions": [
+        {
+          "time": "",
+          "endTime": "",
+          "type": "draw",
+          "typeText": "",
+          "title": "约稿排期",
+          "note": "2 张",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "dow": 5,
+      "off": false,
+      "sessions": [
+        {
+          "time": "",
+          "endTime": "",
+          "type": "talk",
+          "typeText": "",
+          "title": "杂项待办",
+          "note": "",
+          "highlight": false
+        }
+      ]
+    }
+  ]
+}

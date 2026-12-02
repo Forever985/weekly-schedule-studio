@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>专题调研 · 礼物 / 回 / 活动 —— 虚拟主播周表的三类内容</title>
+<style>
+  :root{
+    --paper:#f8f6f1;
+    --paper-2:#fffdf9;
+    --ink:#1a1a1e;
+    --ink-2:#46464e;
+    --ink-3:#82828c;
+    --line:#dcd7cb;
+    --line-2:#eae5da;
+    --accent:#b8432c;
+    --accent-soft:#f4e3dd;
+    --blue:#2b4c7e;
+    --blue-soft:#e4eaf2;
+    --green:#3d6b3a;
+    --green-soft:#e6efe4;
+    --amber:#9a6a15;
+    --amber-soft:#f8efdc;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:16px;line-height:1.78;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:70px 32px 130px;}
+
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:18px;}
+  h1{font-size:40px;line-height:1.28;margin:0 0 16px;letter-spacing:-.01em;}
+  .sub{font-size:17px;color:var(--ink-2);margin:0 0 8px;line-height:1.7;}
+  .meta{font-size:13px;color:var(--ink-3);margin-top:22px;padding-top:16px;border-top:1px solid var(--line);}
+
+  h2{font-size:25px;margin:62px 0 8px;padding-top:26px;border-top:2px solid var(--ink);letter-spacing:-.01em;}
+  h2 .num{color:var(--accent);font-family:var(--mono);font-size:15px;margin-right:12px;font-weight:600;vertical-align:2px;}
+  h3{font-size:18px;margin:36px 0 10px;color:var(--ink);}
+  h4{font-size:15px;margin:24px 0 8px;color:var(--ink-2);font-weight:600;}
+  .lead{font-size:16.5px;color:var(--ink-2);margin:14px 0 24px;padding-left:14px;border-left:3px solid var(--accent);}
+
+  p{margin:14px 0;}
+  ul,ol{margin:14px 0;padding-left:24px;}
+  li{margin:7px 0;}
+  code{font-family:var(--mono);font-size:.9em;background:var(--line-2);padding:1.5px 5px;border-radius:3px;}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;margin:22px 0;font-size:14.5px;}
+  th{text-align:left;padding:9px 11px;border-bottom:2px solid var(--ink);font-weight:600;font-size:13px;color:var(--ink-2);}
+  td{padding:9px 11px;border-bottom:1px solid var(--line-2);vertical-align:top;}
+  tr:last-child td{border-bottom:1px solid var(--line);}
+  td.k{font-family:var(--mono);font-size:13px;color:var(--blue);white-space:nowrap;}
+  .tbl-note{font-size:12.5px;color:var(--ink-3);margin-top:-12px;margin-bottom:24px;}
+
+  /* 卡片 */
+  .card{background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin:22px 0;}
+  .card h4{margin-top:0;}
+  .card.tag-blue{border-left:4px solid var(--blue);}
+  .card.tag-green{border-left:4px solid var(--green);}
+  .card.tag-amber{border-left:4px solid var(--amber);}
+
+  .callout{background:var(--accent-soft);border-radius:9px;padding:16px 20px;margin:22px 0;font-size:15px;}
+  .callout b{color:var(--accent);}
+  .callout-blue{background:var(--blue-soft);border-radius:9px;padding:16px 20px;margin:22px 0;font-size:15px;}
+  .callout-green{background:var(--green-soft);border-radius:9px;padding:16px 20px;margin:22px 0;font-size:15px;}
+
+  /* 层级图 */
+  .tiers{display:flex;flex-direction:column;gap:10px;margin:24px 0;}
+  .tier{display:flex;align-items:stretch;gap:14px;}
+  .tier-k{flex:0 0 104px;font-family:var(--mono);font-size:12px;color:var(--ink-3);text-align:right;padding-top:13px;}
+  .tier-b{flex:1;background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:14.5px;}
+  .tier-b b{display:block;font-size:15px;margin-bottom:3px;}
+  .tier-b span{color:var(--ink-2);font-size:14px;}
+
+  /* 徽章 */
+  .badge{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:4px;margin:0 3px 3px 0;font-family:var(--mono);}
+  .b-must{background:var(--accent-soft);color:var(--accent);}
+  .b-opt{background:var(--line-2);color:var(--ink-2);}
+  .b-new{background:var(--green-soft);color:var(--green);}
+  .b-risk{background:var(--amber-soft);color:var(--amber);}
+
+  .foot{margin-top:70px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3);}
+  .foot a{color:var(--blue);text-decoration:none;}
+  .src-list{font-size:13px;color:var(--ink-2);}
+  .src-list li{margin:5px 0;}
+  .src-list a{color:var(--blue);text-decoration:none;word-break:break-all;}
+  .src-list a:hover{text-decoration:underline;}
+
+  @media (max-width:680px){
+    .wrap{padding:44px 20px 90px;}
+    h1{font-size:29px;}
+    h2{font-size:21px;}
+    h1 br{display:none;}
+    .tier-k{flex:0 0 62px;font-size:10.5px;}
+    table{font-size:13px;}
+    th,td{padding:7px 8px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">专题调研 · 周表内容体系</div>
+  <h1>礼物、回、活动<br>虚拟主播周表上真正要写的三类东西</h1>
+  <p class="sub">周表看起来只是「七天各写一句话」，但实际收到的问题永远是这三类：今天这是<b>什么回</b>、这周有什么<b>活动</b>、我上舰能拿到<b>什么礼物</b>。这三件事的组织方式，决定了周表是「一张排期表」还是「一份能拉动收益的运营物料」。</p>
+  <p class="meta">调研范围：B 站 / YouTube / 日本与台湾 VTuber 圈的公开周表、舰礼动态、生日周企划文档；术语取自萌娘百科、PTT Vtuber 板、香港 VTuber 维基、NOWnews 词典。<br>结论部分只写「对制作器有用」的那些，不做百科式罗列。</p>
+
+  <h2><span class="num">01</span>先说结论：三者不是并列关系</h2>
+
+  <p class="lead">「回」是节目形态，「礼物」是价值回馈，「活动」是时间节点上的峰值。它们分属三个不同维度，混在一起排就会互相打乱。</p>
+
+  <p>很多周表排得乱，根子在于把这三样当成了同一种东西，全塞进「今天播什么」那一格里。结果就是一格里的字越来越长，读者扫一眼分不清哪个是常规档、哪个是本週大事。</p>
+
+  <div class="tiers">
+    <div class="tier">
+      <div class="tier-k">形态层</div>
+      <div class="tier-b">
+        <b>「回」—— 今天用什么形式播</b>
+        <span>歌回、杂谈回、耐久回、作业台……决定这一档的<b>节奏与预期</b>，是周表里每天都要填的那一格。属于「每日维度」。</span>
+      </div>
+    </div>
+    <div class="tier">
+      <div class="tier-k">时点层</div>
+      <div class="tier-b">
+        <b>「活动」—— 这周为什么特殊</b>
+        <span>生日回、周年回、新衣回、百天、万粉、联动大会……决定这一周的<b>峰值在哪一天</b>。属于「整周维度」，一周最多一两个。</span>
+      </div>
+    </div>
+    <div class="tier">
+      <div class="tier-k">回馈层</div>
+      <div class="tier-b">
+        <b>「礼物」—— 观众能得到什么</b>
+        <span>舰长礼、提督礼、总督礼、冲舰阶梯、抽奖。决定<b>转化的理由</b>。属于「附加维度」，通常不每天写，而是单独一块。</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <b>对制作器的直接结论：</b>这三类内容在周表上的<b>呈现层级必须不同</b>。形态是每天一行；活动是整周的高亮标记；礼物是独立的一块说明区。如果三样都挤在每天那一格里，读者会失焦——这正是当前版本「栏目标签 + 标题」结构撑不住的地方。
+  </div>
+
+  <h2><span class="num">02</span>「回」：节目形态的完整谱系</h2>
+
+  <p class="lead">「回」源自日语「〜回」（第 N 次 / 这一场），在中文 VTuber 圈已经变成「一场直播」的量词兼形态标签。它的实际作用是<b>给观众一个预期</b>：看到「歌回」就知道要开麦听，看到「作业台」就知道可以挂机。</p>
+
+  <h3>2.1 高频形态（几乎每周都会出现）</h3>
+
+  <table>
+    <thead>
+      <tr><th style="width:96px">叫法</th><th style="width:150px">内容</th><th>观众预期 / 注意点</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k">杂谈回</td><td>聊天、近况、回留言</td><td>门槛最低，新人友好；常与「酒杂」「读棉花糖」叠加</td></tr>
+      <tr><td class="k">歌回</td><td>以唱歌为主</td><td><b>多数不留档</b>。因版权限制常删档或不提供回放，标题里写【歌回】就是提醒这点</td></tr>
+      <tr><td class="k">游戏回</td><td>实况某款游戏</td><td>通常直接用游戏名当标签；系列作会标「第 N 回」</td></tr>
+      <tr><td class="k">联动回</td><td>两人以上共同直播</td><td>需要写清<b>跟谁联动</b>，这是最主要的点击理由</td></tr>
+      <tr><td class="k">作业台</td><td>边做事边挂机</td><td>又称工作台。观众预期是「陪伴感」，不需要全程盯</td></tr>
+      <tr><td class="k">同时视听</td><td>同步看某个节目</td><td>因版权通常不显示画面，只放计时器；常见于番剧、比赛、晚会</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 低频但很强的形态（有明确触发条件）</h3>
+
+  <table>
+    <thead>
+      <tr><th style="width:96px">叫法</th><th style="width:150px">触发器</th><th>为什么值得单独标出来</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k">耐久回</td><td>设定目标直到达成</td><td>天然有「陪到最后」的参与感。例：10 万订阅耐久、24 小时耐久。周表上应写<b>目标</b>而非时长</td></tr>
+      <tr><td class="k">凸待 / 突待</td><td>等人打进来</td><td>语源「突撃待ち」，同音常写成「凸待」。观众会猜谁来，悬念本身是卖点</td></tr>
+      <tr><td class="k">逆凸</td><td>自己打出去</td><td>与凸待相反。和「凸待」成对出现时最好同周排，形成呼应</td></tr>
+      <tr><td class="k">台词回</td><td>观众投稿台词，主播念</td><td>互动性极强，但<b>内容不可控</b>，需要提前声明尺度</td></tr>
+      <tr><td class="k">ASMR</td><td>近距离收音</td><td>对设备要求高，通常固定时段，观众群与其他档差异大</td></tr>
+      <tr><td class="k">料理台 / 绘画台</td><td>做菜 / 画画</td><td>视觉性强，适合做切片素材</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout-blue">
+    <b>一个容易写错的细节：</b>「歌回」在很多人的理解里只是「唱歌的直播」，但它同时携带<b>「不留档」的信号</b>。如果周表上写了歌回、实际却留了档，会被认为不专业；反过来，如果想留档，标题里通常会避开「歌回」二字改用「歌枠」「歌唱台」或直接写曲单主题。这个差异在日台圈内部很明确，B 站相对宽松但老观众仍然在意。
+  </div>
+
+  <h3>2.3 「回」还能当序号用</h3>
+  <p>同一系列连载时，「第 N 回」本身就是追更理由。例如「山積清理作戰 第七回」「薩爾達傳說 第 4 回」。周表上写「第 N 回」比写「继续玩 XX」有效得多，因为它暗示<b>有前情，值得补</b>。</p>
+
+  <h2><span class="num">03</span>「活动」：整周维度的高亮事件</h2>
+
+  <p class="lead">活动是周表里唯一值得「打破表格结构」的东西。常规档是平面的，活动是立体的——它需要预热、主场、收尾三段，而不是一天一格。</p>
+
+  <h3>3.1 活动的名目清单（按触发频率排序）</h3>
+
+  <table>
+    <thead>
+      <tr><th style="width:130px">类型</th><th style="width:150px">常见叫法</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>时间里程碑</td><td class="k">满月 / 百天 / 半周年 / 周年</td><td>最稳定的活动来源。周年通常叠加新衣发布，是全年最大的一次</td></tr>
+      <tr><td>数字里程碑</td><td class="k">万粉 / 十万粉 / 千舰</td><td>粉丝数、舰长数达标。数字本身不稀奇，<b>「达标的那一场」才稀奇</b></td></tr>
+      <tr><td>形象更新</td><td class="k">新衣回 / 新衣装披露 / 3D 回</td><td>视觉冲击最强，需要提前放剪影或局部图吊胃口</td></tr>
+      <tr><td>生日</td><td class="k">生日回 / 生日会 / 生日纪念</td><td>注意区分<b>角色生日</b>与<b>中之人「生日」</b>，两者常不在同一天，同一个 V 可能一年过两次</td></tr>
+      <tr><td>平台活动</td><td class="k">BLS / 冰火歌会 / 星光赛</td><td>平台官方赛事，有固定赛程。周表上要标出<b>赛程节点</b>而不只是「参加」</td></tr>
+      <tr><td>团体企划</td><td class="k">箱内联动 / 大会 / 接力</td><td>多人企划，通常一次排好几个人的档，周表需要写清<b>自己在第几棒</b></td></tr>
+      <tr><td>商业合作</td><td class="k">工商 / 品牌联动</td><td>台湾叫「工商」。需要标注是否有<b>专属礼物或优惠码</b></td></tr>
+      <tr><td>状态变化</td><td class="k">复播 / 回归 / 毕业</td><td>复播与毕业都是高流量事件，但情绪方向相反，<b>不要与庆祝活动混排</b></td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.2 一份真实的「生日周」节奏设计</h3>
+
+  <p>调研中翻到一份实际在用的生日周企划表，它的结构比大多数周表成熟得多，值得完整拆解。核心是四步：<b>参与 → 留痕 → 高潮 → 延伸</b>。</p>
+
+  <table>
+    <thead>
+      <tr><th style="width:76px">位置</th><th style="width:150px">这一档干什么</th><th>设计意图</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>周一</td><td>铺垫互动</td><td>用反差语气把情绪聚焦到周五，同时<b>不提</b>核心惊喜，只做期待感</td></tr>
+      <tr><td>周三</td><td>让观众留下痕迹</td><td>直播时收集观众发言，承诺会体现在生日当天的画面里。观众从旁观者变成<b>布景的一部分</b></td></tr>
+      <tr><td>周五</td><td>主场高潮</td><td>所有情报在这里一次性揭晓。前面的铺垫都为这一场服务</td></tr>
+      <tr><td>周六</td><td>后日谈收束</td><td>轻松回顾，<b>不推新内容</b>。把观众的「活动后空虚感」导向社群二创</td></tr>
+    </tbody>
+  </table>
+
+  <p class="tbl-note">这份表的两个细节很关键：一是周五之前<b>刻意不透露</b>核心信息，制造悬念；二是周六明确「避免再次高潮」，因为连续两天高强度会让第二天的效果打折。</p>
+
+  <div class="callout">
+    <b>对制作器的直接结论：</b>活动不是「一格」，是「一段弧」。制作器如果只提供「这天标记为重点」，用户还是得自己在脑子里排这个弧。真正有用的是提供一个<b>活动模板</b>：选「生日周」，自动生成预热 / 主场 / 收尾三段的骨架，用户填内容即可。
+  </div>
+
+  <h3>3.3 活动的视觉层级</h3>
+
+  <p>调研周表时的普遍做法：<b>常规档用中性色，活动用强调色，并把活动那一天的行高或字号放大</b>。有的直接在活动日加一个角标（生日蛋糕、星星、礼盒）。</p>
+
+  <p>这里有个反直觉的点：<b>活动日不应该只在「标题」上加粗</b>。因为周表的读者是扫读的，扫读时最先被感知的是<b>色彩块的分布</b>，不是文字粗细。所以活动日需要一整块色带或背景高亮，而不是几个加粗的字。</p>
+
+  <h2><span class="num">04</span>「礼物」：转化理由的结构</h2>
+
+  <p class="lead">B 站的「礼物」体系和 YouTube 的 SC 完全不同。它有大航海（舰长 / 提督 / 总督）这个订阅层级，因此形成了一整套「阶梯式回馈」的写法。这部分是周表里最容易被写乱、也最影响收益的地方。</p>
+
+  <h3>4.1 三层舰队与礼物的对应关系</h3>
+
+  <table>
+    <thead>
+      <tr><th style="width:100px">层级</th><th style="width:110px">礼物形态</th><th>典型内容</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k">舰长</td><td>实体 + 电子 + 互动</td><td>吧唧、色纸、透卡、壁纸；互动类如「快板祝福」「点歌一次」</td></tr>
+      <tr><td class="k">提督</td><td>舰长礼 + 追加</td><td>抱枕套、手作、定制音声、指定投稿（翻唱一首）</td></tr>
+      <tr><td class="k">总督</td><td>提督礼 + 追加</td><td>定制手办、参与 PV 制作、参与新衣设计、指定翻唱</td></tr>
+    </tbody>
+  </table>
+
+  <p class="tbl-note">实际写法上有个约定俗成的简写：「提督礼物 = 全部舰长礼物 + 追加项」「总督 = 全部提督礼物 + 追加项」。这样写比逐条列省一半篇幅，读者也更容易理解层级关系。</p>
+
+  <h3>4.2 冲舰阶梯：数字驱动的解锁机制</h3>
+
+  <p>这是 B 站虚拟主播最有特色的一块。做法是设定一串<b>舰长数量阈值</b>，每达到一个就解锁一项额外礼物，通常以 20 或 50 为一档递增。</p>
+
+  <p>一个真实例子（某次新衣回）：</p>
+
+  <div class="card tag-amber">
+    <h4>冲舰阶梯 · 真实写法</h4>
+    <p style="margin:6px 0;font-size:14.5px;font-family:var(--mono);line-height:2;">
+      120 舰 → 冰箱贴<br>
+      150 舰 → 亲签色纸<br>
+      200 舰 → 逆向镭射票<br>
+      250 舰 → 亚克力摆台<br>
+      300 舰 → 定制语音钥匙扣<br>
+      350 舰 → 怀表<br>
+      400 舰 → Q 版 PVC 手办
+    </p>
+  </div>
+
+  <p>另有把阶梯做成<b>渐进承诺</b>的玩法：「达成百舰，每多一位舰长就早八播一次」「上舰就送立牌，初始 10cm，每 +1 舰长增加 1mm，封顶 33.3cm」。后者比固定阶梯更有戏，因为它把「多一个人」直接换算成可见的增长。</p>
+
+  <div class="callout-green">
+    <b>这套机制的心理结构值得注意：</b>它把「打赏」重构成了「一起完成一件事」。观众不是单纯付钱，而是在<b>推一个进度条</b>。所以阶梯的写法要突出「当前到哪了、还差多少」，而不是只列「到多少给什么」。
+  </div>
+
+  <h3>4.3 时间窗口：最容易被忽略的部分</h3>
+
+  <p>舰礼几乎都有严格的时间限制，而且往往是多套并行、互相不重叠。真实案例里能看到同时存在三套：</p>
+
+  <table>
+    <thead>
+      <tr><th style="width:180px">礼包</th><th>有效窗口</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>7 月夏日舰礼</td><td>6/26 当日 — 7/31 23:59</td></tr>
+      <tr><td>3D 回限定上舰礼</td><td>6/30 当日 — 7/16 00:00</td></tr>
+      <tr><td>新衣回舰礼</td><td>7/16 当日 — 7/31 23:59</td></tr>
+    </tbody>
+  </table>
+
+  <p>还有一条经常引发纠纷的规则：<b>「上舰当日在舰长列表内有效」</b>。也就是说，6 月上了 10 个舰长，只能领 10 份 6 月的礼物，不能换领其他月份。这个「当日有效」的判定方式，在写周表时必须说清楚，否则事后补领的沟通成本极高。</p>
+
+  <div class="callout">
+    <b>对制作器的直接结论：</b>礼物部分本质是<b>结构化数据</b>——层级（舰/提督/总督）× 阶梯阈值 × 时间窗口。用自由文本写必然漏。制作器应该提供一张「礼物表」：选层级、填项目、填截止日，自动排成对齐的列表，并支持倒计时提示。
+  </div>
+
+  <h2><span class="num">05</span>三者怎么在一张周表上共处</h2>
+
+  <p class="lead">调研了十几份真实周表后，能看出一个清晰的版式分工：<b>主体是七天排期，活动是叠加在排期上的高亮，礼物是排期之外的独立区块。</b></p>
+
+  <h3>5.1 常见的信息分布</h3>
+
+  <table>
+    <thead>
+      <tr><th style="width:120px">区域</th><th style="width:190px">放什么</th><th>为什么放这</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>头部</td><td>周次、日期范围、署名、固定档说明</td><td>一眼确认「这是哪一周、谁的」</td></tr>
+      <tr><td>主体</td><td>七天 · 时间 + 形态 + 标题</td><td>核心信息，占最大面积</td></tr>
+      <tr><td>高亮层</td><td>活动标记、重点日、新衣/生日角标</td><td>叠加在主体上，不占额外行</td></tr>
+      <tr><td>底部区块</td><td>礼物说明、冲舰阶梯、规则链接、投稿入口</td><td>次要信息但需要完整性，适合成块列</td></tr>
+      <tr><td>角注</td><td>时区、禁言群、意见箱</td><td>常年不变，最小字号</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.2 一个真实的复合周表范例</h3>
+
+  <p>某位主播的周表同时承载了这些内容，结构是这样的：</p>
+
+  <div class="card tag-blue">
+    <h4>结构拆解</h4>
+    <ul style="margin:8px 0;font-size:14.5px;">
+      <li><b>标题行</b>：「叮咚！6.23~29 的直播周表请查收」——带情绪的开场</li>
+      <li><b>本周定位</b>：「6/20~6/27 是五周年活动周噢～礼物超多」——用一句话交代这周特殊在哪</li>
+      <li><b>规则链接区</b>：直播间规则、点歌回规则与歌单、意见箱、匿名箱投稿——四个外链并列</li>
+      <li><b>礼物区</b>：常规舰/提督/总督礼（按月）+ 活动周专属礼（叠加）+ 冲舰阶梯（120→400 舰）</li>
+      <li><b>收尾</b>：投稿一键三连的请求</li>
+    </ul>
+  </div>
+
+  <p>值得注意的是它把<b>「常规礼」和「活动周礼」分开写</b>。这个区分很重要：活动周的礼物通常是额外叠加，不是替代。如果混在一起写，观众会以为「这个月只有活动礼」，反而降低常规上舰意愿。</p>
+
+  <h2><span class="num">06</span>对制作器的改造建议</h2>
+
+  <p class="lead">以下按「投入产出比」排序。前三条是结构性的，后几条是锦上添花。</p>
+
+  <h3>6.1 栏目预设要区分「形态」和「活动」</h3>
+
+  <p>当前版本的栏目预设（杂谈、歌回、游戏、联动……）全部是<b>形态</b>，缺少<b>活动</b>这一类。建议分成两组：</p>
+
+  <div class="tiers">
+    <div class="tier">
+      <div class="tier-k">形态组</div>
+      <div class="tier-b">
+        <b>每天填</b>
+        <span>杂谈 · 歌回 · 游戏 · 联动 · 作业台 · 耐久 · 凸待 · 同时视听 · 台词回 · ASMR · 绘画 · 料理</span>
+      </div>
+    </div>
+    <div class="tier">
+      <div class="tier-k">活动组</div>
+      <div class="tier-b">
+        <b>整周标</b>
+        <span>生日回 · 周年回 · 新衣回 · 百天 · 满月 · 万粉纪念 · 千舰纪念 · 复播 · 毕业 · 平台赛事</span>
+      </div>
+    </div>
+  </div>
+
+  <p>两者在数据模型上是不同的字段：形态是 <code>day.type</code>，活动是 <code>week.event</code>，可以同时存在（「周五 · 歌回 · 生日回」）。这样导出时才能一个走标签、一个走角标。</p>
+
+  <h3>6.2 礼物需要一张结构化的表，而不是一段文字</h3>
+
+  <p>建议的最小结构：</p>
+
+  <table>
+    <thead>
+      <tr><th style="width:120px">字段</th><th style="width:110px">类型</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k">tier</td><td>枚举</td><td>舰长 / 提督 / 总督 / 冲舰阶梯 / 抽奖</td></tr>
+      <tr><td class="k">threshold</td><td>数字</td><td>仅阶梯用，例：120 表示 120 舰解锁</td></tr>
+      <tr><td class="k">item</td><td>文本</td><td>礼物名。可带数量与规格</td></tr>
+      <tr><td class="k">deadline</td><td>日期</td><td>结算截止日。多套并行时尤其需要</td></tr>
+      <tr><td class="k">note</td><td>文本</td><td>如「当日有效」「不叠加」「偏远地区自付邮费」</td></tr>
+    </tbody>
+  </table>
+
+  <p>渲染时按 tier 分组、按 threshold 升序排列，右对齐数字——这样阶梯读起来是「越往上越难、给得越多」，视觉上自然形成递进。</p>
+
+  <h3>6.3 活动模板：把「弧」做进产品</h3>
+
+  <p>最有价值的一条。选「生日周」后自动生成：</p>
+
+  <ol>
+    <li>周一 / 周三 → 两档预热（一档造期待，一档收集观众参与）</li>
+    <li>周五 → 主场（标为核心，字号放大）</li>
+    <li>周六 → 后日谈（明确标注「不推新内容」）</li>
+  </ol>
+
+  <p>用户只需要替换具体内容。这比给一个空白模板有价值得多，因为它把<b>行业里验证过的节奏</b>直接带进来了。</p>
+
+  <h3>6.4 其他值得做的小事</h3>
+
+  <ul>
+    <li><b>活动日角标</b>：在形态标签之外再加一个角标（礼物盒 / 星形），不占行高</li>
+    <li><b>歌回提醒</b>：选了歌回就提示「这类通常不留档，确认一下」</li>
+    <li><b>礼物倒计时</b>：截止日临近时在礼物区显示剩余天数</li>
+    <li><b>「第 N 回」自动编号</b>：同一游戏/系列连载时自动接上次的数字</li>
+    <li><b>多套礼包并行检查</b>：时间窗重叠时提醒「这两套窗口重叠了，确认是否叠加」</li>
+  </ul>
+
+  <div class="callout-blue">
+    <b>不建议做的：</b>把礼物做成交易功能、接入平台 API 自动同步舰长数、做收益统计。这些都是运营后台的事，塞进周表制作器只会让它变重，而且数据准确性无法保证（舰长数随时在变）。周表只需要<b>把话说清楚</b>，不需要<b>把账算清楚</b>。
+  </div>
+
+  <h2><span class="num">07</span>几个容易踩的坑</h2>
+
+  <h3>7.1 「重大告知」的语义漂移</h3>
+  <p>源自日语「大事なお知らせ」，本意是「有重要的事宣布」。但在中文圈，因为不少主播用这个词宣布毕业，导致观众看到它先紧张。这个词<b>不适合周表</b>——周表是让人安心的东西，用带负面联想的词做标题会适得其反。</p>
+
+  <h3>7.2 「生日」有两个</h3>
+  <p>角色生日与中之人「生日」经常不是同一天，同一个 V 可能一年过两次生日回。周表上必须写清是哪一个，否则老观众会搞混，新观众会以为重复。</p>
+
+  <h3>7.3 「神回」不是形态</h3>
+  <p>「神回」指内容特别精彩的那一场，是<b>事后评价</b>，不是可以提前排进周表的类别。有些新人会把它当节目类型写进周表，这是误用。</p>
+
+  <h3>7.4 复播与毕业不要夹在庆祝里</h3>
+  <p>调研中看到一个反例：某位主播的活动周里同时排了「复播庆祝」和「毕业告知」。情绪方向完全相反，排在一起会让读者不知道该高兴还是该难过。这类事件应该<b>独占一周</b>。</p>
+
+  <div class="foot">
+    <p><b>调研方法与局限</b></p>
+    <p class="src-list">
+      本报告的结论来自公开可查的周表图片、B 站舰礼动态、萌娘百科的人物历程页、PTT Vtuber 板与香港 VTuber 维基的术语表、NOWnews 的 VTuber 词典，以及一份实际在用的生日周企划表。
+      需要说明的是：<b>舰礼的具体内容与规则高度个案化</b>，不同主播差异极大（有人做实体周边，有人只做电子礼或互动礼），本报告归纳的是<b>结构</b>而非具体条目。
+      另外，「回」的用法在日台圈较严格，在 B 站较宽松，报告中的判定以日台圈的用法为基准。
+    </p>
+    <p class="src-list" style="margin-top:14px;">
+      主要参考：<br>
+      · NOWnews《打破次元壁！VTuber 創獨特次文化 常用字詞一次看》<br>
+      · PTT Vtuber 板《Vtuber 用語整理》系列讨论串<br>
+      · 香港 VTuber 维基「術語列表」<br>
+      · 萌娘百科多位 VUP 的人物历程页（用于归纳活动名目）<br>
+      · B 站舰礼动态与冲舰阶梯实例（多份，2024–2026）<br>
+      · 生日周企划内部表（四步节奏：参与 / 留痕 / 高潮 / 延伸）
+    </p>
+  </div>
+
+</div>
+</body>
+</html>

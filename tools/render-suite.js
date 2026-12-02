@@ -19,16 +19,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // 覆盖：主要尺寸 × 三种版式 × 亮/暗主题
 const CASES = [
-  { size: '16x9', layout: 'list',    theme: 'macaron' },
-  { size: '16x9', layout: 'list',    theme: 'ink' },
-  { size: '16x9', layout: 'card',    theme: 'mint' },
-  { size: '16x9', layout: 'minimal', theme: 'neon' },
-  { size: '4x5',  layout: 'list',    theme: 'mint' },
-  { size: '4x5',  layout: 'minimal', theme: 'paper' },
-  { size: '9x16', layout: 'list',    theme: 'ink' },
-  { size: '9x16', layout: 'card',    theme: 'macaron' },
-  { size: '1x1',  layout: 'list',    theme: 'mint' },
-  { size: '1x1',  layout: 'minimal', theme: 'ink' },
+  { size: 'landscape', layout: 'list',    theme: 'macaron' },
+  { size: 'landscape', layout: 'list',    theme: 'ink' },
+  { size: 'landscape', layout: 'card',    theme: 'mint' },
+  { size: 'landscape', layout: 'minimal', theme: 'neon' },
+  { size: 'portrait',  layout: 'list',    theme: 'mint' },
+  { size: 'portrait',  layout: 'minimal', theme: 'paper' },
+  { size: 'portrait', layout: 'list',    theme: 'ink' },
+  { size: 'portrait', layout: 'card',    theme: 'macaron' },
+  { size: 'square',  layout: 'list',    theme: 'mint' },
+  { size: 'square',  layout: 'minimal', theme: 'ink' },
 ];
 
 function getJSON(p) {
@@ -49,7 +49,9 @@ function getJSON(p) {
   fs.mkdirSync(RENDERDIR, { recursive: true });
 
   const env = Object.assign({}, process.env, {
-    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`
+    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`,
+    // 窗口不上屏：测试在后台跑，不能弹到用户面前
+    WSS_HEADLESS: '1'
   });
   const proc = spawn(EXE, [], { env, stdio: 'ignore' });
 
@@ -145,4 +147,9 @@ function getJSON(p) {
   await sleep(200);
   try { proc.kill(); } catch (e) {}
   setTimeout(() => process.exit(0), 300);
-})().catch(e => { console.error('FATAL', e.message); process.exit(1); });
+})().catch(e => {
+  console.error('FATAL', e && e.message ? e.message : e);
+  // 异常退出也要收尸体，否则 exe 留在后台，用户下次还得自己找进程杀
+  try { if (typeof proc !== 'undefined' && proc) proc.kill(); } catch (_) {}
+  process.exit(1);
+});

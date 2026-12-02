@@ -1,0 +1,1064 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wss-week-model",
+  "title": "周表工坊 / 信息海报工坊 —— 数据文件格式",
+  "description": "这份文件由 tools/gen-schema.js 从 web/js/core.js 自动生成，请勿手改。它是\"一个 week.json 长什么样\"的唯一权威说明，供人和 AI 读写数据文件使用。校验命令：node tools/wss.js check <file.json>",
+  "generated": {
+    "by": "tools/gen-schema.js",
+    "from": "web/js/core.js",
+    "note": "枚举与默认值全部从代码抽取；fields 里的文字说明是手写的语义描述。"
+  },
+  "enums": {
+    "docTypes": [
+      {
+        "key": "weekly",
+        "label": "周表",
+        "desc": "七天排期。最常用的一种",
+        "rows": 7,
+        "time": true,
+        "labelKind": "weekday",
+        "requireAll": false,
+        "defaultTitle": "本周周表",
+        "subtitleHint": "固定档：周三 / 周六 20:00",
+        "rowLabel": "七天排期",
+        "presets": [
+          "talk",
+          "notice",
+          "highlight"
+        ],
+        "defaultTheme": "macaron",
+        "defaultLayout": "list"
+      },
+      {
+        "key": "notice",
+        "label": "公告",
+        "desc": "停播 / 调整 / 重要通知",
+        "rows": 4,
+        "time": false,
+        "labelKind": "number",
+        "requireAll": true,
+        "defaultTitle": "公告",
+        "subtitleHint": "请务必看完，涉及下周安排",
+        "rowLabel": "公告条目",
+        "presets": [
+          "notice",
+          "talk"
+        ],
+        "defaultTheme": "paper",
+        "defaultLayout": "list"
+      },
+      {
+        "key": "promo",
+        "label": "宣传",
+        "desc": "活动 / 广告 / 合作推广",
+        "rows": 4,
+        "time": true,
+        "labelKind": "number",
+        "requireAll": false,
+        "defaultTitle": "活动预告",
+        "subtitleHint": "时间 / 地点 / 怎么参加",
+        "rowLabel": "亮点",
+        "presets": [
+          "highlight",
+          "notice",
+          "talk"
+        ],
+        "defaultTheme": "pop",
+        "defaultLayout": "card"
+      },
+      {
+        "key": "life",
+        "label": "生活分享",
+        "desc": "日常 / 随笔 / 近况",
+        "rows": 4,
+        "time": false,
+        "labelKind": "dot",
+        "requireAll": false,
+        "defaultTitle": "最近",
+        "subtitleHint": "",
+        "rowLabel": "正文",
+        "presets": [
+          "talk",
+          "list"
+        ],
+        "defaultTheme": "paper",
+        "defaultLayout": "minimal"
+      },
+      {
+        "key": "list",
+        "label": "清单",
+        "desc": "推荐 / 盘点 / 收藏夹",
+        "rows": 6,
+        "time": false,
+        "labelKind": "number",
+        "requireAll": false,
+        "defaultTitle": "清单",
+        "subtitleHint": "",
+        "rowLabel": "条目",
+        "presets": [
+          "list",
+          "highlight"
+        ],
+        "defaultTheme": "mint",
+        "defaultLayout": "list"
+      }
+    ],
+    "types": [
+      {
+        "key": "talk",
+        "label": "杂谈",
+        "drawsAs": "杂谈",
+        "tone": "calm",
+        "freq": "high",
+        "legacy": false
+      },
+      {
+        "key": "sing",
+        "label": "歌回",
+        "drawsAs": "歌回",
+        "tone": "warm",
+        "freq": "high",
+        "legacy": true
+      },
+      {
+        "key": "game",
+        "label": "游戏",
+        "drawsAs": "游戏",
+        "tone": "main",
+        "freq": "high",
+        "legacy": false
+      },
+      {
+        "key": "collab",
+        "label": "联动",
+        "drawsAs": "联动",
+        "tone": "hot",
+        "freq": "high",
+        "legacy": false
+      },
+      {
+        "key": "watch",
+        "label": "同时视听",
+        "drawsAs": "同时视听",
+        "tone": "calm",
+        "freq": "high",
+        "legacy": false
+      },
+      {
+        "key": "work",
+        "label": "作业台",
+        "drawsAs": "作业台",
+        "tone": "calm",
+        "freq": "high",
+        "legacy": false
+      },
+      {
+        "key": "endure",
+        "label": "耐久",
+        "drawsAs": "耐久",
+        "tone": "hot",
+        "freq": "low",
+        "legacy": false
+      },
+      {
+        "key": "callin",
+        "label": "凸待",
+        "drawsAs": "凸待",
+        "tone": "hot",
+        "freq": "low",
+        "legacy": false
+      },
+      {
+        "key": "callout",
+        "label": "逆凸",
+        "drawsAs": "逆凸",
+        "tone": "hot",
+        "freq": "low",
+        "legacy": false
+      },
+      {
+        "key": "lines",
+        "label": "台词回",
+        "drawsAs": "台词回",
+        "tone": "warm",
+        "freq": "low",
+        "legacy": false
+      },
+      {
+        "key": "asmr",
+        "label": "ASMR",
+        "drawsAs": "ASMR",
+        "tone": "calm",
+        "freq": "low",
+        "legacy": false
+      },
+      {
+        "key": "draw",
+        "label": "绘画",
+        "drawsAs": "绘画",
+        "tone": "warm",
+        "freq": "low",
+        "legacy": false
+      },
+      {
+        "key": "cook",
+        "label": "料理",
+        "drawsAs": "料理",
+        "tone": "warm",
+        "freq": "low",
+        "legacy": false
+      },
+      {
+        "key": "read",
+        "label": "读文",
+        "drawsAs": "读文",
+        "tone": "calm",
+        "freq": "mid",
+        "legacy": false
+      },
+      {
+        "key": "music",
+        "label": "乐器",
+        "drawsAs": "乐器",
+        "tone": "warm",
+        "freq": "mid",
+        "legacy": false
+      },
+      {
+        "key": "pvp",
+        "label": "水友赛",
+        "drawsAs": "水友赛",
+        "tone": "main",
+        "freq": "mid",
+        "legacy": false
+      },
+      {
+        "key": "challenge",
+        "label": "挑战",
+        "drawsAs": "挑战",
+        "tone": "main",
+        "freq": "mid",
+        "legacy": false
+      },
+      {
+        "key": "meme",
+        "label": "整活",
+        "drawsAs": "整活",
+        "tone": "hot",
+        "freq": "mid",
+        "legacy": false
+      },
+      {
+        "key": "hole",
+        "label": "树洞",
+        "drawsAs": "树洞",
+        "tone": "calm",
+        "freq": "mid",
+        "legacy": false
+      },
+      {
+        "key": "gacha",
+        "label": "抽卡",
+        "drawsAs": "抽卡",
+        "tone": "warm",
+        "freq": "mid",
+        "legacy": false
+      },
+      {
+        "key": "surprise",
+        "label": "突击",
+        "drawsAs": "随机掉落",
+        "tone": "muted",
+        "freq": "mid",
+        "legacy": false
+      },
+      {
+        "key": "rest",
+        "label": "休息",
+        "drawsAs": "休息",
+        "tone": "rest",
+        "freq": "high",
+        "legacy": false
+      }
+    ],
+    "events": [
+      {
+        "key": "birthday",
+        "label": "生日回",
+        "drawsAs": "生日回",
+        "arc": true,
+        "needsCustomText": false
+      },
+      {
+        "key": "anniv",
+        "label": "周年回",
+        "drawsAs": "周年回",
+        "arc": true,
+        "needsCustomText": false
+      },
+      {
+        "key": "newdress",
+        "label": "新衣回",
+        "drawsAs": "新衣回",
+        "arc": true,
+        "needsCustomText": false
+      },
+      {
+        "key": "d100",
+        "label": "百天",
+        "drawsAs": "百天纪念",
+        "arc": false,
+        "needsCustomText": false
+      },
+      {
+        "key": "month1",
+        "label": "满月",
+        "drawsAs": "满月纪念",
+        "arc": false,
+        "needsCustomText": false
+      },
+      {
+        "key": "half",
+        "label": "半周年",
+        "drawsAs": "半周年",
+        "arc": false,
+        "needsCustomText": false
+      },
+      {
+        "key": "fans",
+        "label": "粉丝里程碑",
+        "drawsAs": "",
+        "arc": false,
+        "needsCustomText": true
+      },
+      {
+        "key": "fleet",
+        "label": "舰队里程碑",
+        "drawsAs": "",
+        "arc": false,
+        "needsCustomText": true
+      },
+      {
+        "key": "return",
+        "label": "复播",
+        "drawsAs": "复播",
+        "arc": false,
+        "needsCustomText": false
+      },
+      {
+        "key": "graduate",
+        "label": "毕业",
+        "drawsAs": "毕业",
+        "arc": false,
+        "needsCustomText": false
+      },
+      {
+        "key": "platform",
+        "label": "平台赛事",
+        "drawsAs": "",
+        "arc": false,
+        "needsCustomText": true
+      },
+      {
+        "key": "partner",
+        "label": "工商联动",
+        "drawsAs": "工商",
+        "arc": false,
+        "needsCustomText": false
+      }
+    ],
+    "giftTiers": [
+      {
+        "key": "captain",
+        "label": "舰长",
+        "drawsAs": "舰长礼"
+      },
+      {
+        "key": "admiral",
+        "label": "提督",
+        "drawsAs": "提督礼"
+      },
+      {
+        "key": "governor",
+        "label": "总督",
+        "drawsAs": "总督礼"
+      },
+      {
+        "key": "ladder",
+        "label": "冲舰阶梯",
+        "drawsAs": ""
+      },
+      {
+        "key": "lottery",
+        "label": "抽奖",
+        "drawsAs": "抽奖"
+      }
+    ],
+    "sizes": [
+      {
+        "id": "landscape",
+        "label": "横向",
+        "shape": "landscape",
+        "base": {
+          "w": 1920,
+          "h": 1080
+        },
+        "use": "B站封面 / X / 分享预览卡",
+        "note": "横版。内容多时会自动变高",
+        "grows": true
+      },
+      {
+        "id": "portrait",
+        "label": "纵向",
+        "shape": "portrait",
+        "base": {
+          "w": 1080,
+          "h": 1350
+        },
+        "use": "发动态 / 粉丝群 / 手机看",
+        "note": "从 4:5 起，装不下自动往下伸长",
+        "grows": true
+      },
+      {
+        "id": "square",
+        "label": "方形",
+        "shape": "square",
+        "base": {
+          "w": 1080,
+          "h": 1080
+        },
+        "use": "多图一起发（微博 / 动态 / 九宫格）",
+        "note": "平台会把多图裁成方形，先给方图就不会乱裁",
+        "grows": true
+      },
+      {
+        "id": "xiaohongshu",
+        "label": "小红书",
+        "shape": "portrait",
+        "base": {
+          "w": 1080,
+          "h": 1440
+        },
+        "use": "小红书笔记（一篇只能一种比例）",
+        "note": "3:4 竖版。内容多时会自动变高",
+        "grows": true
+      }
+    ],
+    "themes": [
+      {
+        "id": "macaron",
+        "name": "马卡龙",
+        "mood": "软 / 甜 / 治愈",
+        "pattern": "none",
+        "radius": 18,
+        "font": "round"
+      },
+      {
+        "id": "mint",
+        "name": "薄荷",
+        "mood": "清爽 / 中性",
+        "pattern": "none",
+        "radius": 14,
+        "font": "round"
+      },
+      {
+        "id": "ink",
+        "name": "墨黑",
+        "mood": "冷 / 毒舌 / 高冷",
+        "pattern": "none",
+        "radius": 6,
+        "font": "sans"
+      },
+      {
+        "id": "neon",
+        "name": "霓虹竞技",
+        "mood": "硬核 / 竞技",
+        "pattern": "none",
+        "radius": 4,
+        "font": "mono"
+      },
+      {
+        "id": "paper",
+        "name": "牛皮纸",
+        "mood": "文艺 / 生活",
+        "pattern": "none",
+        "radius": 8,
+        "font": "serif"
+      },
+      {
+        "id": "pop",
+        "name": "撞色整活",
+        "mood": "搞怪 / 整活",
+        "pattern": "none",
+        "radius": 22,
+        "font": "sans"
+      }
+    ],
+    "layouts": [
+      {
+        "id": "list",
+        "name": "列表条",
+        "desc": "七行横条，扫读最快，信息密度最高",
+        "best": "每天内容差异小、以固定档期为主"
+      },
+      {
+        "id": "card",
+        "name": "宫格卡",
+        "desc": "每天一张卡，可突出重点日",
+        "best": "一周里有个别重点场次（生日回、联动、首发）"
+      },
+      {
+        "id": "minimal",
+        "name": "极简排版",
+        "desc": "靠字号与网格撑场，几乎不用装饰",
+        "best": "硬核游戏、竞技、技术流，追求克制"
+      }
+    ],
+    "colorSlots": [
+      {
+        "key": "bg",
+        "label": "背景",
+        "hint": "画布主色，上面所有文字都压在它上面",
+        "inherits": null
+      },
+      {
+        "key": "ink",
+        "label": "正文",
+        "hint": "场次标题、清单条目、正文",
+        "inherits": null
+      },
+      {
+        "key": "title",
+        "label": "大标题",
+        "hint": "页面顶部那行标题（默认跟正文同色）",
+        "inherits": "ink"
+      },
+      {
+        "key": "time",
+        "label": "时间",
+        "hint": "开播时间、时长徽章（默认跟强调色）",
+        "inherits": "accent"
+      },
+      {
+        "key": "day",
+        "label": "星期",
+        "hint": "左栏「周一～周日」（默认跟正文）",
+        "inherits": "ink"
+      },
+      {
+        "key": "accent",
+        "label": "强调色",
+        "hint": "活动角标、高亮场次、分隔与装饰",
+        "inherits": null
+      },
+      {
+        "key": "ink2",
+        "label": "次要文字",
+        "hint": "眉标、署名、日期范围",
+        "inherits": null
+      },
+      {
+        "key": "ink3",
+        "label": "弱化文字",
+        "hint": "角注、备注、休息日的字",
+        "inherits": null
+      },
+      {
+        "key": "line",
+        "label": "线条",
+        "hint": "分隔线、边框、休息日的底",
+        "inherits": null
+      },
+      {
+        "key": "chip",
+        "label": "卡片底",
+        "hint": "每行/每格的底色",
+        "inherits": null
+      }
+    ],
+    "blockKinds": [
+      {
+        "kind": "days",
+        "label": "七天排期",
+        "single": true,
+        "weight": 7
+      },
+      {
+        "kind": "text",
+        "label": "文本块",
+        "single": false,
+        "weight": 2.4
+      },
+      {
+        "kind": "gift",
+        "label": "礼物区",
+        "single": true,
+        "weight": 3
+      }
+    ],
+    "bgFilters": [
+      {
+        "id": "none",
+        "name": "原色"
+      },
+      {
+        "id": "soft",
+        "name": "柔化"
+      },
+      {
+        "id": "mono",
+        "name": "黑白"
+      },
+      {
+        "id": "warm",
+        "name": "暖调"
+      },
+      {
+        "id": "cool",
+        "name": "冷调"
+      },
+      {
+        "id": "fade",
+        "name": "褪色"
+      },
+      {
+        "id": "deep",
+        "name": "浓烈"
+      }
+    ],
+    "weightLevels": [
+      {
+        "id": "s",
+        "label": "矮",
+        "weight": 1.6
+      },
+      {
+        "id": "m",
+        "label": "中",
+        "weight": 2.6
+      },
+      {
+        "id": "l",
+        "label": "高",
+        "weight": 4.2
+      }
+    ],
+    "textPresets": [
+      {
+        "key": "talk",
+        "label": "主播想说的话",
+        "title": "主播想说的话",
+        "tone": "quote",
+        "weight": 3.2
+      },
+      {
+        "key": "notice",
+        "label": "公告 / 须知",
+        "title": "公告",
+        "tone": "plain",
+        "weight": 2.4
+      },
+      {
+        "key": "highlight",
+        "label": "本周看点",
+        "title": "本周看点",
+        "tone": "plain",
+        "weight": 1.8
+      },
+      {
+        "key": "list",
+        "label": "追番 / 游戏清单",
+        "title": "",
+        "tone": "list",
+        "weight": 2.4
+      },
+      {
+        "key": "blank",
+        "label": "空白文本块",
+        "title": "",
+        "tone": "plain",
+        "weight": 2
+      }
+    ],
+    "durations": [
+      60,
+      120,
+      180,
+      240
+    ]
+  },
+  "limits": {
+    "maxSessionsPerDay": 4,
+    "minRows": 1,
+    "maxRows": 12,
+    "maxGrow": 1.75,
+    "note": "maxGrow 是画布自动延展的上限（基准高度的倍数）。到顶了图上会提示换尺寸。"
+  },
+  "fields": {
+    "week": {
+      "version": {
+        "type": "number",
+        "default": 5,
+        "note": "数据版本。不要改，导入时会自动迁移。"
+      },
+      "doc": {
+        "type": "string",
+        "required": true,
+        "enumSource": "docTypes",
+        "note": "文档类型。决定行数、是否有时间列、默认标题。"
+      },
+      "start": {
+        "type": "string",
+        "format": "YYYY-MM-DD",
+        "required": true,
+        "note": "这一期的第一天（周表是周一）。"
+      },
+      "end": {
+        "type": "string",
+        "format": "YYYY-MM-DD",
+        "note": "这一期的最后一天。由 start + 行数推算，写错会在自检里被指出来。"
+      },
+      "title": {
+        "type": "string",
+        "note": "图上顶部那行大标题。"
+      },
+      "subtitle": {
+        "type": "string",
+        "note": "标题下面那行小字，通常是固定档位说明。"
+      },
+      "handle": {
+        "type": "string",
+        "note": "署名 / 频道号，画在右下。"
+      },
+      "timezoneNote": {
+        "type": "string",
+        "note": "时区角注，例如「时间为 UTC+8」。"
+      },
+      "theme": {
+        "type": "string",
+        "enumSource": "themes",
+        "note": "主题 id。"
+      },
+      "layout": {
+        "type": "string",
+        "enumSource": "layouts",
+        "note": "版式 id。"
+      },
+      "accentTarget": {
+        "type": "string",
+        "enum": [
+          "time",
+          "title"
+        ],
+        "note": "【已废弃】旧字段，仅为兼容老数据保留。想让时间换个颜色请用 colors.time。"
+      },
+      "colors": {
+        "type": "object",
+        "keyedBy": "colorSlots",
+        "valueFormat": "#rrggbb",
+        "note": "单项颜色覆盖。空对象 = 全用主题默认。只需要写想改的那几项。"
+      },
+      "darkBase": {
+        "type": "boolean",
+        "default": false,
+        "note": "一键配色的推导方向（往深底还是浅底推）。只是给界面上那五个色点用的，不直接改颜色。"
+      },
+      "showPortrait": {
+        "type": "boolean",
+        "default": false,
+        "note": "是否显示立绘位。"
+      },
+      "portraitDataUrl": {
+        "type": "string",
+        "format": "data:image/…;base64,…",
+        "note": "立绘图片本身。自动压缩到长边 1200，压缩后仍超 3.2MB 会被拒绝。建议透明底 PNG。"
+      },
+      "portraitScale": {
+        "type": "number",
+        "default": 1,
+        "min": 0.7,
+        "max": 1.4,
+        "note": "立绘占多大。1 是默认（横版约内容宽 34%，竖版约内容高 24%）。只在 portraitLayer 为 aside 时会挤窄正文。"
+      },
+      "portraitSide": {
+        "type": "string",
+        "enum": [
+          "left",
+          "right"
+        ],
+        "default": "right",
+        "note": "横版时立绘放哪一边。竖版是横置在头部下方，这个字段不起作用。"
+      },
+      "portraitLayer": {
+        "type": "string",
+        "enum": [
+          "front",
+          "behind",
+          "aside"
+        ],
+        "default": "front",
+        "note": "立绘怎么放。front 压在正文上面（配 portraitOpacity 让字透出来）；behind 垫在正文下面（正文宽度完全不受影响，卡片底会转半透明让立绘透出来）；aside 占一块矩形、正文给它让开（正文会明显变窄，横版 p=1 时只剩 7 个汉字）。只有 aside 会改变排版。"
+      },
+      "portraitOpacity": {
+        "type": "number",
+        "default": 0.85,
+        "min": 0.15,
+        "max": 1,
+        "note": "立绘叠放时的透明度。只在 portraitLayer 为 front / behind 时生效，aside 恒为不透明。拉到 1 会完全盖住底下的正文。"
+      },
+      "showBg": {
+        "type": "boolean",
+        "default": true,
+        "note": "背景图总开关。bgImage 为空时这个开关不起作用。"
+      },
+      "bgImage": {
+        "type": "string",
+        "format": "data:image/…;base64,…",
+        "note": "背景图本身。铺满画布并居中裁切（cover，不拉伸），自动压缩到长边 1920、转 JPEG，压缩后仍超 4.5MB 会被拒绝。与立绘（portraitDataUrl）互相独立。"
+      },
+      "bgOpacity": {
+        "type": "number",
+        "default": 0.55,
+        "min": 0,
+        "max": 1,
+        "note": "背景图自身的不透明度。0.35 左右「有氛围但不抢字」。"
+      },
+      "bgClarity": {
+        "type": "number",
+        "default": 60,
+        "min": 0,
+        "max": 100,
+        "note": "清晰度。100 是原图，越低越糊（内部换算成高斯模糊半径，平方曲线）。"
+      },
+      "bgDim": {
+        "type": "number",
+        "default": 0.35,
+        "min": 0,
+        "max": 1,
+        "note": "压暗强度。在图上再盖一层主题底色，**只压图不压字** —— 照片太花、正文看不清时用这个，不要靠调低 bgOpacity（图淡到能看清字时图也就没了）。"
+      },
+      "bgFilter": {
+        "type": "string",
+        "enumSource": "bgFilters",
+        "default": "none",
+        "note": "滤镜预设。只作用在背景图上，不影响正文。"
+      },
+      "showStamp": {
+        "type": "boolean",
+        "default": true,
+        "note": "导出时在图右下角打一行「导出于 2025.12.01 14:30」。文件名里的时间戳不受这个开关影响。"
+      },
+      "event": {
+        "type": "object|null",
+        "fields": "event",
+        "note": "整期维度的活动（生日回之类）。最多一个，可以为 null。"
+      },
+      "gifts": {
+        "type": "array",
+        "items": "gift",
+        "note": "礼物条目。注意：有内容时还需要 blocks 里有一个 kind=gift 的块才会画出来。"
+      },
+      "blocks": {
+        "type": "array",
+        "items": "block",
+        "note": "版面从上到下的区块顺序。排期块（kind=days）必须且只能有一个。"
+      },
+      "stash": {
+        "type": "object",
+        "note": "每种文档类型各自的草稿。正常写文件时留空对象即可，不要手填。"
+      },
+      "days": {
+        "type": "array",
+        "items": "day",
+        "required": true,
+        "note": "逐天内容。长度应等于 docTypes[doc].rows（周表是 7）。"
+      }
+    },
+    "day": {
+      "dow": {
+        "0": "周一",
+        "6": "周日",
+        "type": "number",
+        "note": "第几天，从 0 开始。周表里 0=周一。"
+      },
+      "off": {
+        "type": "boolean",
+        "default": false,
+        "note": "是否休息。休息的行不画场次内容。"
+      },
+      "sessions": {
+        "type": "array",
+        "items": "session",
+        "note": "这一天的场次，最多 4 场。至少留一个（可以是空的），零场次会出问题。"
+      }
+    },
+    "session": {
+      "time": {
+        "type": "string",
+        "format": "HH:MM",
+        "note": "开播时间。不需要时间列的文档类型留空。"
+      },
+      "endTime": {
+        "type": "string",
+        "format": "HH:MM",
+        "note": "下播时间。留空就只画开播。跨零点（23:00→02:00）按正常处理。"
+      },
+      "type": {
+        "type": "string",
+        "enumSource": "types",
+        "note": "栏目形态。"
+      },
+      "typeText": {
+        "type": "string",
+        "note": "自定义栏目名。填了就用它替代 type 的默认文字（比如 type=game 但想写「只狼」）。"
+      },
+      "title": {
+        "type": "string",
+        "note": "这一场的内容标题，是图上最主要那行字。"
+      },
+      "note": {
+        "type": "string",
+        "note": "备注，画在标题旁边的小字。"
+      },
+      "highlight": {
+        "type": "boolean",
+        "default": false,
+        "note": "重点场次，会用强调色标出来。"
+      }
+    },
+    "event": {
+      "key": {
+        "type": "string",
+        "enumSource": "events",
+        "note": "活动类型。"
+      },
+      "dayDow": {
+        "0": "周一",
+        "6": "周日",
+        "type": "number",
+        "note": "活动落在第几天。"
+      },
+      "customText": {
+        "type": "string",
+        "note": "自定义活动文字。needsCustomText 为 true 的活动必须填。"
+      },
+      "note": {
+        "type": "string",
+        "note": "活动备注。"
+      }
+    },
+    "gift": {
+      "tier": {
+        "type": "string",
+        "enumSource": "giftTiers",
+        "note": "礼物层级。"
+      },
+      "item": {
+        "type": "string",
+        "note": "礼物内容 / 物品名。"
+      },
+      "threshold": {
+        "type": "number",
+        "default": 0,
+        "note": "解锁门槛（几人 / 多少钱）。0 表示无门槛。"
+      },
+      "deadline": {
+        "type": "string",
+        "note": "截止时间，自由文本。"
+      },
+      "pack": {
+        "type": "string",
+        "note": "所属礼包名，用来把几条归成一组。"
+      },
+      "note": {
+        "type": "string",
+        "note": "备注。"
+      }
+    },
+    "block": {
+      "id": {
+        "type": "string",
+        "note": "区块 id。days 块固定叫 \"days\"，其他随意（不要重复）。"
+      },
+      "kind": {
+        "type": "string",
+        "enumSource": "blockKinds",
+        "note": "区块类型。"
+      },
+      "title": {
+        "type": "string",
+        "note": "区块标题。"
+      },
+      "body": {
+        "type": "string",
+        "note": "正文（仅 kind=text）。空行分段。"
+      },
+      "tone": {
+        "type": "string",
+        "enum": [
+          "plain",
+          "quote",
+          "list"
+        ],
+        "default": "plain",
+        "note": "文本块的呈现风格（仅 kind=text）。"
+      },
+      "weight": {
+        "type": "number",
+        "default": 2,
+        "note": "高度权重。值越大这块越高。常用 1.6 / 2.6 / 4.2。"
+      },
+      "align": {
+        "type": "string",
+        "enum": [
+          "left",
+          "center"
+        ],
+        "default": "left",
+        "note": "对齐（仅 kind=text）。"
+      },
+      "showTitle": {
+        "type": "boolean",
+        "default": true,
+        "note": "是否画区块标题。"
+      }
+    }
+  },
+  "howto": [
+    "1. 先看 enums.docTypes 决定 doc，看 enums.sizes 决定用哪张画布。",
+    "2. 用 examples 里的样例当骨架（node tools/wss.js example weekly）。",
+    "3. days 的长度必须等于该 doc 的 rows。每至少一个 sessions 项。",
+    "4. 写完后跑 node tools/wss.js check my.json —— 它会用产品自身的校验器检查，不是另写一套。",
+    "5. 导入：软件左下角「导入 JSON」。导出：先用「导出 JSON」拿一份真实的当前数据当参考。"
+  ],
+  "pitfalls": [
+    {
+      "wrong": "days 塞了 5 天，但 doc 是 weekly（要 7 天）",
+      "why": "排期行数由文档类型定义，不是由数组长度决定。少写会补空行，多写的会被丢掉。"
+    },
+    {
+      "wrong": "day.sessions 写成 []（空数组）",
+      "why": "一天至少要有一个 session 对象（字段可以全空）。零场次会让「加一场」算出第 0 场。"
+    },
+    {
+      "wrong": "把 time 写成 \"8:00\" 或 \"20点\"",
+      "why": "要 HH:MM 两位。写成 \"8:00\" 解析会失败，图上就是空白。"
+    },
+    {
+      "wrong": "想要礼物区，只填了 gifts 没加 kind=gift 的 block",
+      "why": "gifts 是数据，blocks 是版面顺序。没有那个块就不会画出来。"
+    },
+    {
+      "wrong": "想改时间颜色，去写 accentTarget",
+      "why": "accentTarget 是已废弃的旧字段。用 colors: { \"time\": \"#ffcc00\" }。"
+    },
+    {
+      "wrong": "colors 里写了 { \"timeColor\": \"#fff\" } 这种不存在的键",
+      "why": "只认 enums.colorSlots 里那 10 个 key，拼错的会被静默忽略（表现是\"改了没反应\"）。"
+    },
+    {
+      "wrong": "event.key 用了 needsCustomText 的活动却没填 customText",
+      "why": "粉丝里程碑 / 舰队里程碑 / 平台赛事在图上不画固定文字，必须自己填。"
+    }
+  ]
+}
